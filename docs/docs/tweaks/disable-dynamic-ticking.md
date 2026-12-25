@@ -22,21 +22,15 @@
 ## Apply
 
 ```powershell { .no-copy }  
-try {
-    bcdedit /set disabledynamictick yes
-    Write-Host "Dynamic Ticking disabled successfully"
-  } catch {
-    Write-Host "Failed to apply Dynamic Ticking tweak"
-  }
+bcdedit /set disabledynamictick yes
+exit $LASTEXITCODE
+
 ```
 
 ## Unapply
 
 ```powershell
-try {
-    bcdedit /set disabledynamictick no
-    Write-Host "Dynamic Ticking settings restored"
-  } catch {
-    Write-Host "Failed to revert Dynamic Ticking tweak"
-  }
+bcdedit /set disabledynamictick no
+exit $LASTEXITCODE
+
 ```

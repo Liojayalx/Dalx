@@ -19,6 +19,8 @@
 ## Apply
 
 ```powershell { .no-copy }  
+$ErrorActionPreference = "Stop"
+
 $path = "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications"
 $name = "GlobalUserDisabled"
 $newValue = 1
@@ -32,12 +34,15 @@ If (-Not (Test-Path $path)) {
 Set-ItemProperty -Path $path -Name $name -Type DWord -Value $newValue
   
 Write-Host "$name set to $newValue (Background Access Disabled)"
+
 ```
 
 ## Unapply
 
 ```powershell
- $path = "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications"
+$ErrorActionPreference = "Stop"
+
+$path = "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications"
   $name = "GlobalUserDisabled"
   $originalValue = 0
   
@@ -47,7 +52,8 @@ Write-Host "$name set to $newValue (Background Access Disabled)"
   }
   
   # Revert the value
-  Set-ItemProperty -Path $path -Name $name -Type DWord -Value $originalValue
+Set-ItemProperty -Path $path -Name $name -Type DWord -Value $originalValue
   
   Write-Host "$name reverted to $originalValue (Background Access Restored)" -ForegroundColor Yellow
+
 ```

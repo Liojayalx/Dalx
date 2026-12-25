@@ -1,76 +1,20 @@
 import { ipcMain, app, IpcMainInvokeEvent } from "electron"
 import { executePowerShell } from "./powershell"
 import path from "path"
-import fs from "fs/promises"
+import { isIP } from "net"
 import log from "electron-log"
 
 console.log = log.log
 console.error = log.error
 console.warn = log.warn
 
-const ensureScriptsAvailable = async (): Promise<void> => {
-  const userDataScriptsDir = path.join(app.getPath("userData"), "scripts", "dns-changer")
-
-  try {
-    await fs.access(userDataScriptsDir)
-    return
-  } catch (error) {
-    console.log("Copying DNS scripts to user data directory...")
-
-    const sourcePaths = [
-      path.join(process.cwd(), "scripts", "dns-changer"),
-      path.join(process.cwd(), "resources", "tweaks", "dns-changer"),
-      path.join(process.resourcesPath, "scripts", "dns-changer"),
-      path.join(process.resourcesPath, "tweaks", "dns-changer"),
-    ]
-
-    for (const sourcePath of sourcePaths) {
-      try {
-        await fs.access(sourcePath)
-
-        await fs.mkdir(userDataScriptsDir, { recursive: true })
-
-        const files = ["apply.ps1", "unapply.ps1"]
-        for (const file of files) {
-          const sourceFile = path.join(sourcePath, file)
-          const destFile = path.join(userDataScriptsDir, file)
-
-          try {
-            await fs.copyFile(sourceFile, destFile)
-            console.log(`Copied ${file} to user data`)
-          } catch (copyError: any) {
-            console.warn(`Failed to copy ${file}:`, copyError.message)
-          }
-        }
-        break
-      } catch (error) {}
-    }
-  }
-}
-
-const getScriptPath = async (scriptName: string): Promise<string> => {
-  await ensureScriptsAvailable()
-
-  const possiblePaths = [
-    path.join(process.cwd(), "scripts", "dns-changer", scriptName),
-    path.join(process.cwd(), "resources", "tweaks", "dns-changer", scriptName),
-    path.join(process.resourcesPath, "scripts", "dns-changer", scriptName),
-    path.join(process.resourcesPath, "tweaks", "dns-changer", scriptName),
-    path.join(app.getPath("userData"), "scripts", "dns-changer", scriptName),
-  ]
-
-  for (const scriptPath of possiblePaths) {
-    try {
-      await fs.access(scriptPath)
-      console.log(`Found DNS script at: ${scriptPath}`)
-      return scriptPath
-    } catch (error) {}
-  }
-
-  throw new Error(
-    `DNS script not found: ${scriptName}. Searched paths: ${possiblePaths.join(", ")}`,
+const getScriptPath = (scriptName: string): string =>
+  path.join(
+    app.isPackaged ? process.resourcesPath : process.cwd(),
+    "scripts",
+    "dns-changer",
+    scriptName,
   )
-}
 
 interface DNSResult {
   success: boolean
@@ -132,16 +76,21 @@ export const setupDNSHandlers = (): void => {
     async (_event: IpcMainInvokeEvent, props: ApplyDNSProps): Promise<any> => {
       try {
         const { dnsType, primaryDNS = "", secondaryDNS = "" } = props
-        const dnsScriptPath = await getScriptPath("apply.ps1")
+        const dnsScriptPath = getScriptPath("apply.ps1")
 
         let script
         if (dnsType === "custom") {
+          if (!isIP(primaryDNS) || (secondaryDNS && !isIP(secondaryDNS))) {
+            return { success: false, error: "Invalid DNS server address" }
+          }
           script = `
           . "${dnsScriptPath}" -DNSType "custom" -PrimaryDNS "${primaryDNS}" -SecondaryDNS "${secondaryDNS}"
+          exit $LASTEXITCODE
         `
         } else {
           script = `
           . "${dnsScriptPath}" -DNSType "${dnsType}"
+          exit $LASTEXITCODE
         `
         }
 
@@ -155,9 +104,10 @@ export const setupDNSHandlers = (): void => {
 
   ipcMain.handle("dns:reset", async (): Promise<any> => {
     try {
-      const dnsScriptPath = await getScriptPath("unapply.ps1")
+      const dnsScriptPath = getScriptPath("unapply.ps1")
       const script = `
         . "${dnsScriptPath}"
+        exit $LASTEXITCODE
       `
       const result = await executePowerShell(null, { script, name: "Reset-DNS" })
       return result

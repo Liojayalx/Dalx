@@ -1,3 +1,5 @@
+$ErrorActionPreference = "Stop"
+
 $regPath = "HKLM:\System\CurrentControlSet\Control\GraphicsDrivers"
 $keyName = "HwSchMode"
 $value = 1

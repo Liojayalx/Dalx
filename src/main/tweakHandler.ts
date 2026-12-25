@@ -180,6 +180,11 @@ function NvidiaProfileInspector(): Promise<string> {
   })
 }
 
+async function runTweakScript(name: string, script: string): Promise<void> {
+  const result = await executePowerShell(null, { script, name })
+  if (!result.success) throw new Error(result.error)
+}
+
 export const setupTweaksHandlers = (): void => {
   ipcMain.handle("tweak-states:load", async (): Promise<string> => {
     try {
@@ -236,9 +241,9 @@ export const setupTweaksHandlers = (): void => {
 
     if (name === "optimize-nvidia-settings") {
       console.log(logo, "Running Nvidia settings optimization...")
-      NvidiaProfileInspector()
+      return NvidiaProfileInspector()
     } else {
-      return executePowerShell(null, { script: tweak.psapply, name })
+      return runTweakScript(name, tweak.psapply)
     }
   })
 
@@ -248,7 +253,7 @@ export const setupTweaksHandlers = (): void => {
     if (!tweak || !tweak.psunapply) {
       throw new Error(`No unapply script found for tweak: ${name}`)
     }
-    return executePowerShell(null, { script: tweak.psunapply, name })
+    return runTweakScript(name, tweak.psunapply)
   })
 
   ipcMain.handle("nvidia-inspector", (_: any, _args: any): Promise<string> => {

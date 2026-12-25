@@ -1,3 +1,5 @@
+$ErrorActionPreference = "Stop"
+
 $regPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings"
 $valueName = "TaskbarEndTask"
 

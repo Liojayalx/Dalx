@@ -9,41 +9,29 @@ import { toast } from "react-toastify"
 import log from "electron-log/renderer"
 import Card from "@/components/ui/Card"
 
+// deletes everything matching the paths and outputs the bytes actually freed (locked files stay)
+const cleanScript = (...paths: string[]) => `
+  $paths = @(${paths.map((p) => `"${p}"`).join(", ")})
+  function Get-Size {
+    [long](Get-ChildItem -Path $paths -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+  }
+  $before = Get-Size
+  Remove-Item -Path $paths -Recurse -Force -ErrorAction SilentlyContinue
+  Write-Output ([Math]::Max(0, $before - (Get-Size)))
+`
+
 const cleanups = [
   {
     id: "temp",
     label: "Clean Temporary Files",
     description: "Remove system and user temporary files.",
-    script: `
-      $systemTemp = "$env:SystemRoot\\Temp"
-      $userTemp = [System.IO.Path]::GetTempPath()
-      $foldersToClean = @($systemTemp, $userTemp)
-      $totalSizeBefore = 0
-      
-      foreach ($folder in $foldersToClean) {
-          if (Test-Path $folder) {
-              $folderSize = (Get-ChildItem -Path $folder -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum -ErrorAction SilentlyContinue).Sum
-              $totalSizeBefore += if ($folderSize) { $folderSize } else { 0 }
-              Get-ChildItem -Path $folder -Recurse -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-          }
-      }
-      
-      Write-Output $totalSizeBefore
-    `,
+    script: cleanScript("$env:SystemRoot\\Temp\\*", "$env:TEMP\\*"),
   },
   {
     id: "prefetch",
     label: "Clean Prefetch Files",
-    description: "Delete files from the Windows Prefetch folder.",
-    script: `
-      $prefetch = "$env:SystemRoot\\Prefetch"
-      $totalSizeBefore = 0
-      if (Test-Path $prefetch) {
-          $totalSizeBefore = (Get-ChildItem -Path "$prefetch\\*" -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum -ErrorAction SilentlyContinue).Sum
-          Remove-Item "$prefetch\\*" -Force -Recurse -ErrorAction SilentlyContinue
-      }
-      Write-Output $totalSizeBefore
-    `,
+    description: "Frees a little space. Apps may start slower until Windows rebuilds it.",
+    script: cleanScript("$env:SystemRoot\\Prefetch\\*"),
   },
   {
     id: "recyclebin",
@@ -62,30 +50,13 @@ const cleanups = [
     id: "windows-update",
     label: "Clean Windows Update Cache",
     description: "Remove Windows Update downloaded installation files.",
-    script: `
-      $windowsUpdateDownload = "$env:SystemRoot\\SoftwareDistribution\\Download"
-      $totalSizeBefore = 0
-      if (Test-Path $windowsUpdateDownload) {
-          $totalSizeBefore = (Get-ChildItem -Path "$windowsUpdateDownload\\*" -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum -ErrorAction SilentlyContinue).Sum
-          Remove-Item "$windowsUpdateDownload\\*" -Force -Recurse -ErrorAction SilentlyContinue
-      }
-      Write-Output $totalSizeBefore
-    `,
+    script: cleanScript("$env:SystemRoot\\SoftwareDistribution\\Download\\*"),
   },
   {
     id: "thumbnails",
     label: "Clear Thumbnail Cache",
     description: "Remove cached thumbnail images used by File Explorer.",
-    script: `
-      $thumbCache = "$env:LOCALAPPDATA\\Microsoft\\Windows\\Explorer"
-      $totalSizeBefore = 0
-      $thumbFiles = Get-ChildItem "$thumbCache\\thumbcache_*.db" -ErrorAction SilentlyContinue
-      if ($thumbFiles) {
-          $totalSizeBefore = ($thumbFiles | Measure-Object -Property Length -Sum -ErrorAction SilentlyContinue).Sum
-          Remove-Item "$thumbCache\\thumbcache_*.db" -Force -ErrorAction SilentlyContinue
-      }
-      Write-Output $totalSizeBefore
-    `,
+    script: cleanScript("$env:LOCALAPPDATA\\Microsoft\\Windows\\Explorer\\thumbcache_*.db"),
   },
 ]
 
@@ -126,7 +97,9 @@ function Clean() {
           payload: { script: cleanup.script, name: `cleanup-${cleanup.id}` },
         })
 
-        const resultStr = result?.output || "0"
+        if (!result.success) throw new Error(result.error)
+
+        const resultStr = result.output || "0"
         const freedSpace = parseInt(resultStr.trim(), 10) || 0
         newResults[cleanup.id] = freedSpace
 

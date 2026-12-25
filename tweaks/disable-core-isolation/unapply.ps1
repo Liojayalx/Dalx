@@ -1,4 +1,8 @@
-New-Item -Path "HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity" -Force | Out-Null
+$ErrorActionPreference = "Stop"
 
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity" `
-    -Name "Enabled" -Value 1 -Type DWord
+$path = "HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity"
+
+# New-Item -Force on an existing key would wipe its other values
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+
+Set-ItemProperty -Path $path -Name "Enabled" -Value 1 -Type DWord

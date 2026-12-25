@@ -11,16 +11,19 @@ foreach ($adapter in $adapters) {
     Write-Host "Resetting DNS for adapter: $($adapter.Name)"
     
     try {
-        Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ResetServerAddresses
+        Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ResetServerAddresses -ErrorAction Stop
         Write-Host "Reset $($adapter.Name) to automatic DNS (DHCP)"
     }
     catch {
         Write-Host "Error resetting DNS for $($adapter.Name): $($_.Exception.Message)"
+        $failed = $true
     }
 }
 
 Write-Host "Flushing DNS cache..."
 ipconfig /flushdns | Out-Null
+
+if ($failed) { exit 1 }
 
 Write-Host "DNS settings reverted to automatic successfully!"
 Write-Host "Current DNS settings:"

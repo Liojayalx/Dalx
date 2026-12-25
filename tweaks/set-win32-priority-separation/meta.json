@@ -1,7 +1,7 @@
 {
   "name": "set-win32-priority-separation",
   "title": "Set Win32 Priority Separation",
-  "deepDescription": "Sets the 'Win32PrioritySeparation' registry key to optimize foreground process priority, improving perceived responsiveness.",
+  "deepDescription": "Sets Win32PrioritySeparation to 38 (0x26): short, variable time slices with the highest foreground boost, so the app or game in focus gets more CPU time.",
   "description": "Optimizes foreground app performance by modifying system process priority behavior.",
   "category": ["Performance"]
 }

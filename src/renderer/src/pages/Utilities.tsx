@@ -169,9 +169,9 @@ if ($gpus) {
     options: ["Balanced", "High Performance", "Power Saver", "Ultimate Performance"],
     checkScript: `
 $current = powercfg /getactivescheme
-if ($current -match "Power saver") { Write-Output "Power Saver" }
-elseif ($current -match "High performance") { Write-Output "High Performance" }
-elseif ($current -match "Ultimate Performance") { Write-Output "Ultimate Performance" }
+if ($current -match "a1841308|Power saver") { Write-Output "Power Saver" }
+elseif ($current -match "8c5e7fda|High performance") { Write-Output "High Performance" }
+elseif ($current -match "5ba2c1e0|Ultimate Performance") { Write-Output "Ultimate Performance" }
 else { Write-Output "Balanced" }
 `,
     applyScript: {
@@ -179,23 +179,12 @@ else { Write-Output "Balanced" }
       "High Performance": `powercfg /setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c`,
       "Power Saver": `powercfg /setactive a1841308-3541-4fab-bc81-f71556f20b4a`,
       "Ultimate Performance": `
-$ultimatePlan = powercfg -l | Select-String "Ultimate Performance"
-
-if (-not $ultimatePlan) {
-    Write-Host "Ultimate Performance plan not found. Creating..."
-    powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61
-} else {
-    Write-Host "Ultimate Performance plan already exists."
+$plan = "5ba2c1e0-7a9d-4c3e-9b1f-d00d1e5a7e01"
+if (-not (powercfg /list | Select-String $plan)) {
+    powercfg /duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 $plan
 }
-
-$ultimatePlanGUID = (powercfg -l | Select-String "Ultimate Performance").ToString().Split()[3]
-
-if ($ultimatePlanGUID) {
-    powercfg -setactive $ultimatePlanGUID 2>$null
-    Write-Host "Ultimate Performance power plan is now active."
-} else {
-    Write-Host "Failed to find Ultimate Performance plan GUID."
-}
+powercfg /setactive $plan
+exit $LASTEXITCODE
 `,
     },
   },

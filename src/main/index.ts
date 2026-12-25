@@ -10,7 +10,6 @@ import "./rpc"
 import "./tweakHandler"
 import "./dnsHandler"
 import "./backup"
-import { executePowerShell } from "./powershell"
 import { createTray } from "./tray"
 import { setupTweaksHandlers } from "./tweakHandler"
 import { setupDNSHandlers } from "./dnsHandler"
@@ -30,30 +29,7 @@ console.warn = log.warn
 export const logo = "[Sparkle]:"
 log.initialize()
 
-async function Defender(): Promise<void> {
-  const Apppath = path.dirname(process.execPath)
-  if (app.isPackaged) {
-    const result = await executePowerShell(null, {
-      script: `
-        if (Get-Command Add-MpPreference -ErrorAction SilentlyContinue) {
-          Add-MpPreference -ExclusionPath '${Apppath}'
-          Write-Output "Success"
-        } else {
-          Write-Output "Skipped"
-        }
-      `,
-      name: "Add-MpPreference",
-    })
-
-    if (result.output && result.output.includes("Skipped")) {
-      console.log(logo, "Skipped Windows Defender exclusion (Defender not found)")
-    } else {
-      console.log(logo, "Added Sparkle to Windows Defender Exclusions")
-    }
-  } else {
-    console.log(logo, "Running in development mode, skipping Windows Defender exclusion")
-  }
-}
+if (!app.requestSingleInstanceLock()) app.exit()
 
 const store = new Store()
 
@@ -167,6 +143,14 @@ function createWindow(): void {
   })
 }
 
+app.on("second-instance", () => {
+  if (mainWindow) {
+    if (mainWindow.isMinimized()) mainWindow.restore()
+    mainWindow.show()
+    mainWindow.focus()
+  }
+})
+
 app.whenReady().then(() => {
   createWindow()
   initAutoUpdater(() => mainWindow)
@@ -180,7 +164,6 @@ app.whenReady().then(() => {
   }, 1500)
 
   setTimeout(() => {
-    void Defender()
     setupTweaksHandlers()
     setupDNSHandlers()
   }, 0)
@@ -215,18 +198,6 @@ app.whenReady().then(() => {
     }
   })
 
-  const gotTheLock = app.requestSingleInstanceLock()
-
-  if (!gotTheLock) {
-    app.quit()
-  } else {
-    app.on("second-instance", () => {
-      if (mainWindow) {
-        if (mainWindow.isMinimized()) mainWindow.restore()
-        mainWindow.focus()
-      }
-    })
-  }
   app.on("activate", function () {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })

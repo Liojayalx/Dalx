@@ -13,7 +13,7 @@ function runPowerShell(cmd: string): Promise<string> {
       `powershell -NoProfile -ExecutionPolicy Bypass -Command "${cmd}"`,
       { windowsHide: true },
       (err, stdout, stderr) => {
-        if (err) return reject(stderr || err.message)
+        if (err) return reject(new Error(stderr || err.message))
         resolve(stdout)
       },
     )
@@ -45,54 +45,31 @@ interface BackupResult {
   points?: any[]
 }
 
-ipcMain.handle("create-sparkle-restore-point", async (): Promise<BackupResult> => {
-  const label = `SparkleBackup-${getTimestamp()}`
-  try {
-    await runPowerShell(`Checkpoint-Computer -Description '${label}'`)
-    await changeRestorePointCooldown()
-    return { success: true, label }
-  } catch (error: any) {
-    console.error(error)
-    return { success: false, error: error.message }
-  }
+async function createRestorePoint(name: string): Promise<BackupResult> {
+  // quotes would end the PowerShell string early
+  const label = `${name.replace(/["'‘’“”]/g, "")}-${getTimestamp()}`
+  // must come first: Windows silently skips a restore point made within 24h of the last one
+  await changeRestorePointCooldown()
+  await runPowerShell(`Checkpoint-Computer -Description '${label}' -ErrorAction Stop`)
+  return { success: true, label }
+}
+
+ipcMain.handle("create-sparkle-restore-point", () => createRestorePoint("SparkleBackup"))
+
+ipcMain.handle("create-restore-point", (_event: IpcMainInvokeEvent, name?: string) =>
+  createRestorePoint(name || "ManualRestore"),
+)
+
+ipcMain.handle("delete-all-restore-points", async (): Promise<BackupResult> => {
+  await runPowerShell(`vssadmin delete shadows /all /quiet`)
+  return { success: true }
 })
-
-ipcMain.handle(
-  "create-restore-point",
-  async (_event: IpcMainInvokeEvent, name?: string): Promise<BackupResult> => {
-    try {
-      const label = name ? `${name}-${getTimestamp()}` : `ManualRestore-${getTimestamp()}`
-
-      await runPowerShell(`Checkpoint-Computer -Description '${label}'`)
-      await changeRestorePointCooldown()
-      return { success: true, label }
-    } catch (error: any) {
-      console.error(error)
-      return { success: false, error: error.message }
-    }
-  },
-)
-
-ipcMain.handle(
-  "delete-all-restore-points",
-  async (_event: IpcMainInvokeEvent, _sequenceNumber?: number): Promise<BackupResult> => {
-    try {
-      await runPowerShell(`vssadmin delete shadows /all /quiet`)
-      await changeRestorePointCooldown()
-      return { success: true }
-    } catch (error: any) {
-      console.error("Error deleting all restore points:", error)
-      return { success: false, error: error.message }
-    }
-  },
-)
 
 ipcMain.handle("get-restore-points", async (): Promise<BackupResult> => {
   try {
     const output = await runPowerShell(
       "Get-ComputerRestorePoint | Select-Object SequenceNumber, Description, CreationTime, EventType, RestorePointType | ConvertTo-Json",
     )
-    await changeRestorePointCooldown()
 
     let points: any[] = []
     try {
@@ -111,14 +88,8 @@ ipcMain.handle("get-restore-points", async (): Promise<BackupResult> => {
 ipcMain.handle(
   "restore-restore-point",
   async (_event: IpcMainInvokeEvent, sequenceNumber: number): Promise<BackupResult> => {
-    try {
-      await runPowerShell(`Restore-Computer -RestorePoint ${sequenceNumber}`)
-      await changeRestorePointCooldown()
-      return { success: true }
-    } catch (error: any) {
-      console.error(error)
-      return { success: false, error: error.message }
-    }
+    await runPowerShell(`Restore-Computer -RestorePoint ${Number(sequenceNumber)}`)
+    return { success: true }
   },
 )
 

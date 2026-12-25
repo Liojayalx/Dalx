@@ -19,6 +19,8 @@
 ## Apply
 
 ```powershell { .no-copy }  
+$ErrorActionPreference = "Stop"
+
 Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarAl" -Type DWord -Value 0
 
 ```
@@ -26,6 +28,8 @@ Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer
 ## Unapply
 
 ```powershell
+$ErrorActionPreference = "Stop"
+
 Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarAl" -Type DWord -Value 1
 
 ```

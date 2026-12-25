@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import {
   Wrench,
   Search,
@@ -32,6 +32,8 @@ import { Tweak } from "@/types/index"
 function Tweaks() {
   const [tweaks, setTweaks] = useState<Tweak[]>([])
   const [toggleStates, setToggleStates] = useState({})
+  // latest states, so tweaks running at the same time do not overwrite each other
+  const statesRef = useRef<Record<string, boolean>>({})
   const [isLoading, setIsLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [activeCategory, setActiveCategory] = useState("All")
@@ -86,7 +88,8 @@ function Tweaks() {
       })
 
       if (savedStates) {
-        setToggleStates(JSON.parse(savedStates))
+        statesRef.current = JSON.parse(savedStates)
+        setToggleStates(statesRef.current)
       }
     } catch (error) {
       console.error("Error loading toggle states:", error)
@@ -108,120 +111,41 @@ function Tweaks() {
     }
   }
 
-  const applyTweak = async (tweak, _) => {
-    const newState = !toggleStates[tweak.name]
-    const newStates = {
-      ...toggleStates,
-      [tweak.name]: newState,
-    }
+  const setTweakState = (name: string, enabled: boolean) => {
+    statesRef.current = { ...statesRef.current, [name]: enabled }
+    setToggleStates(statesRef.current)
+    return saveToggleStates(statesRef.current)
+  }
 
-    setToggleStates(newStates)
+  const applyTweak = async (tweak, enable: boolean) => {
+    const previous = !!statesRef.current[tweak.name]
+    await setTweakState(tweak.name, enable)
 
     const loadingToastId = toast.loading(
-      `${newState ? "Applying" : "Unapplying"} tweak: ${tweak.title}`,
+      `${enable ? "Applying" : "Unapplying"} tweak: ${tweak.title}`,
     )
 
     try {
-      await saveToggleStates(newStates)
-
-      if (newState) {
-        await invoke({
-          channel: "tweak:apply",
-          payload: tweak.name,
-        })
-        if (tweak.restart) {
-          setNeedsRestart(true)
-        }
-        toast.update(loadingToastId, {
-          render: `Applied tweak: ${tweak.title}`,
-          type: "success",
-          isLoading: false,
-          autoClose: 3000,
-        })
-        posthog.capture("tweak_applied", {
-          tweak_name: tweak.name,
-        })
-      } else {
-        await invoke({
-          channel: "tweak:unapply",
-          payload: tweak.name,
-        })
-        if (tweak.restart) {
-          setNeedsRestart(true)
-        }
-        toast.update(loadingToastId, {
-          render: `Unapplied tweak: ${tweak.title}`,
-          type: "info",
-          isLoading: false,
-          autoClose: 3000,
-        })
-        posthog.capture("tweak_unapplied", {
-          tweak_name: tweak.name,
-        })
-      }
-    } catch (error) {
-      console.error(`Error toggling tweak ${tweak.title}:`, error)
-      log.error(`Error toggling tweak ${tweak.title}:`, error)
-
-      toast.update(loadingToastId, {
-        render: `Failed to ${newState ? "apply" : "unapply"} tweak: ${tweak.title}`,
-        type: "error",
-        isLoading: false,
-        autoClose: 3000,
-      })
-
-      const revertedStates = {
-        ...newStates,
-        [tweak.name]: !newState,
-      }
-
-      setToggleStates(revertedStates)
-
-      try {
-        await saveToggleStates(revertedStates)
-      } catch (err) {
-        console.error("Error reverting toggle state:", err)
-        log.error("Error reverting toggle state:", err)
-      }
-    }
-  }
-
-  const applyNonReversibleTweak = async (tweak, _) => {
-    const newStates = {
-      ...toggleStates,
-      [tweak.name]: true,
-    }
-
-    setToggleStates(newStates)
-
-    const loadingToastId = toast.loading(`Applying tweak: ${tweak.title}`)
-
-    try {
-      await saveToggleStates(newStates)
-      await invoke({
-        channel: "tweak:apply",
-        payload: tweak.name,
-      })
+      await invoke({ channel: enable ? "tweak:apply" : "tweak:unapply", payload: tweak.name })
       if (tweak.restart) {
         setNeedsRestart(true)
       }
       toast.update(loadingToastId, {
-        render: `Applied tweak: ${tweak.title}`,
-        type: "success",
+        render: `${enable ? "Applied" : "Unapplied"} tweak: ${tweak.title}`,
+        type: enable ? "success" : "info",
         isLoading: false,
         autoClose: 3000,
       })
-      posthog.capture("tweak_applied", {
-        tweak_name: tweak.name,
-      })
+      posthog.capture(enable ? "tweak_applied" : "tweak_unapplied", { tweak_name: tweak.name })
     } catch (error) {
-      console.error(`Error applying tweak ${tweak.title}:`, error)
-      log.error(`Error applying tweak ${tweak.title}:`, error)
+      console.error(`Error toggling tweak ${tweak.title}:`, error)
+      log.error(`Error toggling tweak ${tweak.title}:`, error)
+      await setTweakState(tweak.name, previous)
       toast.update(loadingToastId, {
-        render: `Failed to apply tweak: ${tweak.title}`,
+        render: `Failed to ${enable ? "apply" : "unapply"} tweak: ${tweak.title}. See logs in Settings.`,
         type: "error",
         isLoading: false,
-        autoClose: 3000,
+        autoClose: 5000,
       })
     }
   }
@@ -236,7 +160,7 @@ function Tweaks() {
       return
     }
 
-    await applyTweak(tweak, index)
+    await applyTweak(tweak, !toggleStates[tweak.name])
   }
 
   const handleButtonClick = async (index) => {
@@ -249,7 +173,7 @@ function Tweaks() {
       return
     }
 
-    await applyNonReversibleTweak(tweak, index)
+    await applyTweak(tweak, true)
   }
 
   const categories = useMemo(
@@ -325,47 +249,9 @@ function Tweaks() {
             </Button>
             {selectedTweak && (
               <Button
-                onClick={async () => {
-                  const newState = true
-                  const newStates = {
-                    ...toggleStates,
-                    [selectedTweak.name]: newState,
-                  }
-
-                  setToggleStates(newStates)
+                onClick={() => {
                   setIsModalOpen(false)
-
-                  const loadingToastId = toast.loading(`Applying tweak: ${selectedTweak.title}`)
-
-                  try {
-                    await saveToggleStates(newStates)
-                    await invoke({
-                      channel: "tweak:apply",
-                      payload: selectedTweak.name,
-                    })
-                    if (selectedTweak.restart) {
-                      setNeedsRestart(true)
-                    }
-                    toast.update(loadingToastId, {
-                      render: `Applied tweak: ${selectedTweak.title}`,
-                      type: "success",
-                      isLoading: false,
-                      autoClose: 3000,
-                    })
-                    posthog.capture("tweak_applied", {
-                      tweak_name: selectedTweak.name,
-                    })
-                  } catch (error) {
-                    console.error(`Error applying tweak ${selectedTweak.title}:`, error)
-                    log.error(`Error applying tweak ${selectedTweak.title}:`, error)
-
-                    const revertedStates = {
-                      ...toggleStates,
-                      [selectedTweak.name]: false,
-                    }
-                    setToggleStates(revertedStates)
-                    await saveToggleStates(revertedStates)
-                  }
+                  applyTweak(selectedTweak, true)
                 }}
               >
                 Apply

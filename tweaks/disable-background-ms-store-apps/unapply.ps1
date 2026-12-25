@@ -1,4 +1,6 @@
- $path = "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications"
+$ErrorActionPreference = "Stop"
+
+$path = "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications"
   $name = "GlobalUserDisabled"
   $originalValue = 0
   
@@ -8,6 +10,6 @@
   }
   
   # Revert the value
-  Set-ItemProperty -Path $path -Name $name -Type DWord -Value $originalValue
+Set-ItemProperty -Path $path -Name $name -Type DWord -Value $originalValue
   
   Write-Host "$name reverted to $originalValue (Background Access Restored)" -ForegroundColor Yellow

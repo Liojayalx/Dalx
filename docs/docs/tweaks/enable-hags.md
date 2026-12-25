@@ -19,6 +19,8 @@
 ## Apply
 
 ```powershell { .no-copy }  
+$ErrorActionPreference = "Stop"
+
 $regPath = "HKLM:\System\CurrentControlSet\Control\GraphicsDrivers"
 $keyName = "HwSchMode"
 $value = 2
@@ -36,6 +38,8 @@ Write-Host "Hardware-Accelerated GPU Scheduling enabled. A restart may be requir
 ## Unapply
 
 ```powershell
+$ErrorActionPreference = "Stop"
+
 $regPath = "HKLM:\System\CurrentControlSet\Control\GraphicsDrivers"
 $keyName = "HwSchMode"
 $value = 1

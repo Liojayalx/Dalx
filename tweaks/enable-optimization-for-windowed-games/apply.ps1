@@ -1,12 +1,10 @@
+$ErrorActionPreference = "Stop"
 
 $regPath = "HKCU:\Software\Microsoft\DirectX\UserGpuPreferences"
 $keyName = "DirectXUserGlobalSettings"
-$value = "SwapEffectUpgradeEnable=1;"
 
-If (-not (Test-Path $regPath)) {
-    New-Item -Path $regPath -Force | Out-Null
-}
+if (-not (Test-Path $regPath)) { New-Item -Path $regPath -Force | Out-Null }
 
-Set-ItemProperty -Path $regPath -Name $keyName -Value $value
-
-Write-Host "DirectX game optimization applied."
+# The value also holds other settings (VRR, Auto HDR), so only replace ours
+$current = (Get-ItemProperty -Path $regPath).$keyName -replace "SwapEffectUpgradeEnable=\d;?", ""
+Set-ItemProperty -Path $regPath -Name $keyName -Value "${current}SwapEffectUpgradeEnable=1;"

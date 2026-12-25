@@ -21,10 +21,14 @@
 
 ```powershell { .no-copy }  
 powercfg.exe /hibernate off
+exit $LASTEXITCODE
+
 ```
 
 ## Unapply
 
 ```powershell
 powercfg.exe /hibernate on
+exit $LASTEXITCODE
+
 ```

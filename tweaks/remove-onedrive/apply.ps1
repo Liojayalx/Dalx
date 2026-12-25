@@ -3,7 +3,9 @@ $OneDrivePath = $($env:OneDrive)
         $regPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\OneDriveSetup.exe"
         if (Test-Path $regPath) {
             $OneDriveUninstallString = Get-ItemPropertyValue "$regPath" -Name "UninstallString"
-            $OneDriveExe, $OneDriveArgs = $OneDriveUninstallString.Split(" ")
+            # not Split(" "): the path contains spaces when the user name does
+            $null = $OneDriveUninstallString -match '^"?(.+?\.exe)"?\s*(.*)$'
+            $OneDriveExe, $OneDriveArgs = $Matches[1], $Matches[2]
             Start-Process -FilePath $OneDriveExe -ArgumentList "$OneDriveArgs /silent" -NoNewWindow -Wait
         } else {
             Write-Host "Onedrive dosn't seem to be installed anymore" -ForegroundColor Red

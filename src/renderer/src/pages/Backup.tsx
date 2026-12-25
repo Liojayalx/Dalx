@@ -122,8 +122,13 @@ export default function RestorePointManager() {
   }
   const handleDeleteAll = async () => {
     setProcessing(true)
-    await invoke({ channel: "delete-all-restore-points" })
-    toast.success("All restore points deleted successfully.")
+    try {
+      await invoke({ channel: "delete-all-restore-points" })
+      toast.success("All restore points deleted successfully.")
+    } catch (err) {
+      toast.error("Failed to delete restore points.")
+      log.error("Failed to delete restore points:", err)
+    }
     setProcessing(false)
     await fetchRestorePoints()
   }

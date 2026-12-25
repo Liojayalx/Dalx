@@ -10,7 +10,9 @@
 
 ## Details
 
-- Sets the 'Win32PrioritySeparation' registry key to optimize foreground process priority, improving perceived responsiveness.
+## Sets Win32PrioritySeparation to 38 (0x26):
+
+- short, variable time slices with the highest foreground boost, so the app or game in focus gets more CPU time.
 
 
 
@@ -19,13 +21,17 @@
 ## Apply
 
 ```powershell { .no-copy }  
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl" -Name "Win32PrioritySeparation" -Type DWord -Value 36
+$ErrorActionPreference = "Stop"
+
+Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl" -Name "Win32PrioritySeparation" -Type DWord -Value 38
 
 ```
 
 ## Unapply
 
 ```powershell
+$ErrorActionPreference = "Stop"
+
 Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl" -Name "Win32PrioritySeparation" -Type DWord -Value 2
 
 ```

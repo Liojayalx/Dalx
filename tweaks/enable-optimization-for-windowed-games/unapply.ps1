@@ -1,10 +1,10 @@
+$ErrorActionPreference = "Stop"
+
 $regPath = "HKCU:\Software\Microsoft\DirectX\UserGpuPreferences"
 $keyName = "DirectXUserGlobalSettings"
 
-If (Test-Path "$regPath\$keyName") {
-    Remove-ItemProperty -Path $regPath -Name $keyName -ErrorAction SilentlyContinue
-    Write-Host "DirectX game optimization removed."
-}
-else {
-    Write-Host "Registry key does not exist, nothing to remove."
-}
+if (-not (Test-Path $regPath)) { New-Item -Path $regPath -Force | Out-Null }
+
+# The value also holds other settings (VRR, Auto HDR), so only replace ours
+$current = (Get-ItemProperty -Path $regPath).$keyName -replace "SwapEffectUpgradeEnable=\d;?", ""
+Set-ItemProperty -Path $regPath -Name $keyName -Value "${current}SwapEffectUpgradeEnable=0;"

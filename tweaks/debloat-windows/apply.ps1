@@ -499,38 +499,31 @@ try {
     elseif ($ScriptChoice -eq "" -or $ScriptChoice -eq $null) {
         Write-Host "No script choice provided, entering interactive mode..." -ForegroundColor Yellow
         
-        try {
-            $choice = Show-ScriptSelectionDialog
+        $choice = Show-ScriptSelectionDialog
+        
+        if ($choice -eq "cancel") {
+            Write-Host "Operation cancelled by user." -ForegroundColor Yellow
+            exit 0
+        }
+        
+        if ($choice -eq "raphire") {
+            Write-Host "Running Raphire's Win11Debloat script..." -ForegroundColor Green
+            & ([scriptblock]::Create((Invoke-RestMethod 'https://debloat.raphi.re/'))) -Silent -RemoveApps
+            Write-Host "Debloat completed!" -ForegroundColor Green
+        }
+        elseif ($choice -eq "custom") {
+            $appsToKeep = Show-AppSelectionDialog
             
-            if ($choice -eq "cancel") {
+            if ($appsToKeep -eq $null) {
                 Write-Host "Operation cancelled by user." -ForegroundColor Yellow
                 exit 0
             }
             
-            if ($choice -eq "raphire") {
-                Write-Host "Running Raphire's Win11Debloat script..." -ForegroundColor Green
-                & ([scriptblock]::Create((Invoke-RestMethod 'https://debloat.raphi.re/'))) -Silent -RemoveApps
-                Write-Host "Debloat completed!" -ForegroundColor Green
-            }
-            elseif ($choice -eq "custom") {
-                $appsToKeep = Show-AppSelectionDialog
-                
-                if ($appsToKeep -eq $null) {
-                    Write-Host "Operation cancelled by user." -ForegroundColor Yellow
-                    exit 0
-                }
-                
-                Remove-SelectedApps -AppsToKeep $appsToKeep
-            }
-        }
-        catch {
-            Write-Host "Interactive mode failed, falling back to Raphire's script: $_" -ForegroundColor Yellow
-            & ([scriptblock]::Create((Invoke-RestMethod 'https://debloat.raphi.re/'))) -Silent -RemoveApps
+            Remove-SelectedApps -AppsToKeep $appsToKeep
         }
     }
     else {
-        Write-Host "Unknown script choice '$ScriptChoice', defaulting to Raphire's script..." -ForegroundColor Yellow
-        & ([scriptblock]::Create((Invoke-RestMethod 'https://debloat.raphi.re/'))) -Silent -RemoveApps
+        throw "Unknown script choice '$ScriptChoice'"
     }
     Write-Host "Debloat Script From https://getsparkle.net" -ForegroundColor Cyan
 

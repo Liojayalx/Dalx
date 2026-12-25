@@ -21,6 +21,8 @@
 ## Apply
 
 ```powershell { .no-copy }  
+$ErrorActionPreference = "Stop"
+
 $regPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings"
 $valueName = "TaskbarEndTask"
 
@@ -29,11 +31,14 @@ if (-not (Test-Path $regPath)) {
 }
 
 Set-ItemProperty -Path $regPath -Name $valueName -Type DWord -Value 1
+
 ```
 
 ## Unapply
 
 ```powershell
+$ErrorActionPreference = "Stop"
+
 $regPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings"
 $valueName = "TaskbarEndTask"
 
@@ -42,4 +47,5 @@ if (-not (Test-Path $regPath)) {
 }
 
 Set-ItemProperty -Path $regPath -Name $valueName -Type DWord -Value 0
+
 ```

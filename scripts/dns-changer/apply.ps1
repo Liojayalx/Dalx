@@ -64,7 +64,7 @@ foreach ($adapter in $adapters) {
     try {
         if ($DNSType.ToLower() -eq "automatic") {
     
-            Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ResetServerAddresses
+            Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ResetServerAddresses -ErrorAction Stop
             Write-Host "Set $($adapter.Name) to automatic DNS (DHCP)"
         } else {
       
@@ -72,17 +72,20 @@ foreach ($adapter in $adapters) {
             if ($config.Primary) { $dnsServers += $config.Primary }
             if ($config.Secondary) { $dnsServers += $config.Secondary }
             
-            Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses $dnsServers
+            Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses $dnsServers -ErrorAction Stop
             Write-Host "Set $($adapter.Name) to $($config.Name) DNS: $($dnsServers -join ', ')"
         }
     }
     catch {
         Write-Host "Error configuring DNS for $($adapter.Name): $($_.Exception.Message)"
+        $failed = $true
     }
 }
 
 Write-Host "Flushing DNS cache..."
 ipconfig /flushdns | Out-Null
+
+if ($failed) { exit 1 }
 
 Write-Host "DNS configuration completed successfully!"
 Write-Host "Current DNS settings:"

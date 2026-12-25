@@ -19,20 +19,24 @@
 ## Apply
 
 ```powershell { .no-copy }  
-Set-ItemProperty -Path "HKCU:\Software\Microsoft\GameBar" -Name "AllowAutoGameMode" -Value 1
-Set-ItemProperty -Path "HKCU:\Software\Microsoft\GameBar" -Name "AutoGameModeEnabled" -Value 1
+$ErrorActionPreference = "Stop"
 
-Write-Output "Game Mode is now ENABLED."
+$path = "HKCU:\Software\Microsoft\GameBar"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "AllowAutoGameMode" -Type DWord -Value 1
+Set-ItemProperty -Path $path -Name "AutoGameModeEnabled" -Type DWord -Value 1
 
 ```
 
 ## Unapply
 
 ```powershell
-Set-ItemProperty -Path "HKCU:\Software\Microsoft\GameBar" -Name "AllowAutoGameMode" -Value 0
-Set-ItemProperty -Path "HKCU:\Software\Microsoft\GameBar" -Name "AutoGameModeEnabled" -Value 0
+$ErrorActionPreference = "Stop"
 
-Write-Output "Game Mode is now DISABLED."
+$path = "HKCU:\Software\Microsoft\GameBar"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "AllowAutoGameMode" -Type DWord -Value 0
+Set-ItemProperty -Path $path -Name "AutoGameModeEnabled" -Type DWord -Value 0
 
 ```
 

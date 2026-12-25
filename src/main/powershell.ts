@@ -43,9 +43,14 @@ export async function executePowerShell(_, props) {
     return { success: true, output: stdout }
   } catch (error: any) {
     console.error(`PowerShell execution error [${name}]:`, error)
-    return { success: false, error: error.message }
+    return { success: false, output: error.stdout ?? "", error: error.message }
   }
 }
+
+// powershell.exe -File exits 0 even when the last native command failed; 3010/1641 = success, reboot needed
+const withExitCode = (command: string): string =>
+  `${command}\nif ($LASTEXITCODE -notin 0, 3010, 1641) { exit $LASTEXITCODE }`
+
 async function runPowerShellInWindow(_, { script, name = "script", noExit = true }) {
   try {
     const tempDir = path.join(app.getPath("userData"), "scripts")
@@ -92,7 +97,9 @@ ipcMain.handle("check-chocolatey", async (event) => {
 ipcMain.handle("install-chocolatey", async (event) => {
   try {
     const result = await executePowerShell(event, {
-      script: "winget install --id chocolatey.chocolatey --source winget",
+      script: withExitCode(
+        "winget install --id chocolatey.chocolatey --source winget --accept-package-agreements --accept-source-agreements",
+      ),
       name: "install-chocolatey",
     })
     if (result.success) {
@@ -119,7 +126,10 @@ ipcMain.handle("handle-apps", async (event, { action, apps, source }) => {
         if (!mainWindow) throw new Error("Main window is not available")
 
         mainWindow.webContents.send("install-progress", `${app}`)
-        const result = await executePowerShell(event, { script: command, name: `Install-${app}` })
+        const result = await executePowerShell(event, {
+          script: withExitCode(command),
+          name: `Install-${app}`,
+        })
         const isChocoFailure =
           source === "Chocolatey" &&
           !result.success &&
@@ -132,7 +142,7 @@ ipcMain.handle("handle-apps", async (event, { action, apps, source }) => {
           console.log(`Initial install failed for ${app}, retrying with --pre flag`)
           const retryCommand = `choco install ${app} -y --no-progress --pre`
           const retryResult = await executePowerShell(event, {
-            script: retryCommand,
+            script: withExitCode(retryCommand),
             name: `Install-${app}-pre`,
           })
 
@@ -167,7 +177,10 @@ ipcMain.handle("handle-apps", async (event, { action, apps, source }) => {
         if (!mainWindow) throw new Error("Main window is not available")
 
         mainWindow.webContents.send("install-progress", `${app}`)
-        const result = await executePowerShell(event, { script: command, name: `Uninstall-${app}` })
+        const result = await executePowerShell(event, {
+          script: withExitCode(command),
+          name: `Uninstall-${app}`,
+        })
 
         if (result.success) {
           console.log(`Successfully uninstalled ${app}`)
