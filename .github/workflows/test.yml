@@ -67,13 +67,16 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Build the app
-        run: npm run build:vite && npx electron-builder --dir --publish never
+      - name: Build the installer
+        run: npm run build:vite && npx electron-builder --win nsis --publish never
 
-      - name: Check that the app starts
+      - name: Check that the app installs and starts
         run: |
           $env:ELECTRON_ENABLE_LOGGING = "1"
-          $app = Start-Process dist/win-unpacked/sparkle.exe -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt
+          Start-Process (Get-Item dist/*-setup.exe) /S -Wait
+          $exe = "$env:LOCALAPPDATA/Programs/sparkle/sparkle.exe"
+          Get-Item $exe, "$env:LOCALAPPDATA/Programs/sparkle/resources/app-update.yml"
+          $app = Start-Process $exe -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt
           $null = $app.Handle # keeps the exit code readable
           Start-Sleep -Seconds 25
           $app.Refresh()
@@ -81,3 +84,11 @@ jobs:
           Get-CimInstance Win32_Process -Filter "Name='sparkle.exe'" | ForEach-Object { "process: " + $_.CommandLine }
           if ($app.HasExited) { throw "The app closed with code $($app.ExitCode)" }
           if (-not $app.MainWindowHandle) { throw "The app never opened a window" }
+
+      - name: Upload the test installer
+        if: matrix.os == 'windows-2022'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sparkle-test-installer
+          path: dist/*-setup.exe
+          retention-days: 14
