@@ -1,0 +1,57 @@
+name: Test
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        # 2022 is close to Windows 10, 2025 is close to Windows 11
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Configure git to use HTTPS
+        run: git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Check types
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+      - name: Run tests that change Windows settings
+        if: ${{ !cancelled() }}
+        run: npm run test:windows
+
+      - name: Build the app
+        if: ${{ !cancelled() }}
+        run: npm run build:vite && npx electron-builder --dir --publish never
+
+      - name: Check that the app starts
+        run: |
+          $app = Start-Process dist/win-unpacked/sparkle.exe -PassThru
+          Start-Sleep -Seconds 20
+          Get-Content "$env:APPDATA/sparkle/logs/main.log" -ErrorAction SilentlyContinue
+          $app.Refresh()
+          if ($app.HasExited) { throw "The app closed with code $($app.ExitCode)" }
+          if (-not $app.MainWindowHandle) { throw "The app never opened a window" }
