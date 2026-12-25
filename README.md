@@ -16,10 +16,10 @@
 Install with Powershell:
 
 ```powershell
-irm https://raw.githubusercontent.com/Parcoil/Sparkle/v2/get.ps1 | iex
+irm https://raw.githubusercontent.com/Liojayalx/Dalx/HEAD/get.ps1 | iex
 ```
 
-<a href="https://github.com/Parcoil/Sparkle/releases/latest">Download Installer/Portable</a>
+<a href="https://github.com/Liojayalx/Dalx/releases/latest">Download Installer/Portable</a>
 
   <br/>
   <br/>
@@ -108,8 +108,8 @@ this message is inspired by [this](https://github.com/nukeop/nuclear/blob/master
 <ol>
   <li>
     <b>Clone the repository:</b>
-    <pre><code>git clone https://github.com/Parcoil/Sparkle
-cd Sparkle</code></pre>
+    <pre><code>git clone https://github.com/Liojayalx/Dalx
+cd Dalx</code></pre>
   </li>
   <li>
     <b>Install dependencies:</b>

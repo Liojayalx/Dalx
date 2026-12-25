@@ -2,7 +2,7 @@
 Clear-Host
 
 # GitHub config
-$repo = "Parcoil/Sparkle"
+$repo = "Liojayalx/Dalx"
 $apiUrl = "https://api.github.com/repos/$repo/releases/latest"
 $headers = @{
     "User-Agent" = "Sparkle-Fetcher"

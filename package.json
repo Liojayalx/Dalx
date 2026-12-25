@@ -61,13 +61,13 @@
     "typescript": "^5.9.3",
     "vite": "^6.3.5"
   },
-  "repository": "https://github.com/Parcoil/Sparkle",
+  "repository": "https://github.com/Liojayalx/Dalx",
   "build": {
     "publish": [
       {
         "provider": "github",
-        "owner": "Parcoil",
-        "repo": "Sparkle",
+        "owner": "Liojayalx",
+        "repo": "Dalx",
         "releaseType": "release"
       }
     ],

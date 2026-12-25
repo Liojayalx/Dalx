@@ -70,26 +70,16 @@ export default function FirstTime(): React.ReactElement {
           </span>
         </p>
 
-        <p className="text-sparkle-text-secondary mb-4 text-sm">
-          Please only download from <strong>GitHub</strong>, <strong>parcoil.com</strong>, or{" "}
-          <strong>getsparkle.net</strong>.
-        </p>
-
-        <p className="text-red-500 mb-8 text-sm">
-          If you download from any other source, this may be malware. Please uninstall and reinstall
-          from{" "}
-          <a href="https://getsparkle.net" target="_blank" className="text-blue-500">
-            getsparkle.net
-          </a>
-          ,{" "}
-          <a href="https://github.com/Parcoil/Sparkle" target="_blank" className="text-blue-500">
+        <p className="text-sparkle-text-secondary mb-8 text-sm">
+          Please only download from{" "}
+          <a
+            href="https://github.com/Liojayalx/Dalx/releases"
+            target="_blank"
+            className="text-blue-500"
+          >
             our GitHub
           </a>
-          , or{" "}
-          <a href="https://parcoil.com" target="_blank" className="text-blue-500">
-            parcoil.com
-          </a>
-          .
+          . A copy from any other source may be malware.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 w-full justify-center">
