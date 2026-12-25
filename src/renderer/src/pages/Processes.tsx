@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { AlertTriangle, ArrowDown, Search } from "lucide-react"
+import { useLocation } from "react-router-dom"
 import { toast } from "react-toastify"
 import log from "electron-log/renderer"
 import RootDiv from "@/components/rootdiv"
@@ -196,7 +197,7 @@ function RunningApps() {
 const views = { running: "Running apps", startup: "Startup apps" }
 
 function Processes() {
-  const [view, setView] = useState<keyof typeof views>("running")
+  const [view, setView] = useState<keyof typeof views>(useLocation().state?.view ?? "running")
 
   return (
     <RootDiv>

@@ -7,6 +7,7 @@ import path from "path"
 import log from "electron-log"
 import { shell } from "electron"
 import { executePowerShell } from "./powershell"
+import { runCheckup } from "./checkup"
 import { endProcess, listProcesses } from "./processes"
 import { listStartupApps, setStartupApp } from "./startup"
 import type { SystemInfo } from "../types"
@@ -490,6 +491,7 @@ function ensureWinget(): Promise<PowerShellResult> {
 }
 
 export { ensureWinget }
+ipcMain.handle("checkup:run", runCheckup)
 ipcMain.handle("processes:list", listProcesses)
 ipcMain.handle("processes:end", endProcess)
 ipcMain.handle("startup:list", listStartupApps)

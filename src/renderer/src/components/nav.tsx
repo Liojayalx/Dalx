@@ -11,6 +11,7 @@ import {
   LayoutGrid,
   RefreshCw,
   Settings,
+  Stethoscope,
   Wrench,
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
@@ -24,6 +25,7 @@ import Modal from "./ui/modal"
 
 const tabIcons = {
   home: <Home size={20} />,
+  checkup: <Stethoscope size={20} />,
   tweaks: <Wrench size={20} />,
   processes: <Activity size={20} />,
   clean: <Icon iconNode={broom} size={20} />,
@@ -36,6 +38,7 @@ const tabIcons = {
 
 const tabs = {
   home: { label: "Dashboard", path: "/" },
+  checkup: { label: "PC Checkup", path: "/checkup" },
   tweaks: { label: "Tweaks", path: "/tweaks" },
   utilities: { label: "Utilities", path: "/utilities" },
   processes: { label: "Task Manager", path: "/processes" },
