@@ -13,6 +13,7 @@ import {
   Undo2,
   Sparkles,
 } from "lucide-react"
+import { useLocation } from "react-router-dom"
 import { toast } from "react-toastify"
 import RootDiv from "@/components/rootdiv"
 import Tooltip from "@/components/ui/tooltip"
@@ -42,7 +43,9 @@ function Tweaks() {
   const [activeCategory, setActiveCategory] = useState("All")
   const [modalContent, setModalContent] = useState<string | boolean | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [bulkAction, setBulkAction] = useState<"quick" | "undo" | null>(null)
+  const [bulkAction, setBulkAction] = useState<"quick" | "undo" | null>(
+    useLocation().state?.quick ? "quick" : null,
+  )
   const [isBusy, setIsBusy] = useState(false)
   const [askedTweak, setAskedTweak] = useState<Tweak | null>(null)
   const [selectedTweak, setSelectedTweak] = useState<Tweak | null>(null)
@@ -316,7 +319,9 @@ function Tweaks() {
             {bulkAction === "quick" ? "Quick optimize?" : "Undo all tweaks?"}
           </h3>
           <div className="text-sparkle-text-secondary text-sm leading-6 max-h-64 overflow-y-auto custom-scrollbar mb-6 space-y-3">
-            {bulkAction === "quick" ? (
+            {bulkAction === "quick" && quickTweaks.length === 0 && !isLoading ? (
+              <p>All the quick tweaks are already on.</p>
+            ) : bulkAction === "quick" ? (
               <>
                 <p>This turns on: {quickTweaks.map((t) => t.title).join(", ")}.</p>
                 <p>
@@ -342,6 +347,7 @@ function Tweaks() {
               Cancel
             </Button>
             <Button
+              disabled={bulkAction === "quick" && quickTweaks.length === 0}
               onClick={() =>
                 bulkAction === "quick" ? runMany(quickTweaks, true) : runMany(undoable, false)
               }

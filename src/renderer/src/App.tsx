@@ -17,14 +17,21 @@ import Backup from "./pages/Backup"
 import FirstTime from "./components/firsttime"
 import UpdateManager from "./components/updatemanager"
 
+// shows everyone the new look once; after that their choice in Settings stays
+if (!localStorage.getItem("titanium-shown")) {
+  localStorage.setItem("titanium-shown", "true")
+  localStorage.setItem("theme", "titanium")
+}
+document.body.dataset.accent = localStorage.getItem("accent") || "blue"
+
 function App() {
-  const [theme, setTheme] = useState(localStorage.getItem("theme") || "system")
+  const [theme, setTheme] = useState(localStorage.getItem("theme") || "titanium")
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     localStorage.getItem("sidebarCollapsed") === "true",
   )
   useEffect(() => {
     const applyTheme = (theme) => {
-      document.body.classList.remove("light", "purple", "dark", "gray", "classic")
+      document.body.classList.remove("titanium", "light", "purple", "dark", "gray", "classic")
       if (theme === "system" || !theme) {
         const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
           ? "dark"

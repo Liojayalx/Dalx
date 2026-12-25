@@ -291,18 +291,19 @@ export const setupTweaksHandlers = (): void => {
   })
 }
 
-const getActiveTweaks = (): Record<string, boolean> | {} => {
+const getActiveTweaks = (): string[] => {
   try {
     const data = fsSync.readFileSync(tweaksStatePath, "utf8")
     const parsed = JSON.parse(data)
     return Object.keys(parsed).filter((key) => parsed[key])
-  } catch (error) {
-    console.error("Error loading tweak states:", error)
-    return {}
+  } catch (error: any) {
+    // the file only exists once a tweak has been used
+    if (error.code !== "ENOENT") console.error("Error loading tweak states:", error)
+    return []
   }
 }
 
-ipcMain.handle("tweak:active", (): Record<string, boolean> | {} => {
+ipcMain.handle("tweak:active", (): string[] => {
   return getActiveTweaks()
 })
 

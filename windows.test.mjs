@@ -8,6 +8,7 @@ import { execFileSync, spawn } from "node:child_process"
 import { once } from "node:events"
 import { runCheckup } from "./src/main/checkup.ts"
 import { endProcess, listProcesses, runCommand } from "./src/main/processes.ts"
+import { readHardware } from "./src/main/telemetry.ts"
 import { listStartupApps, setStartupApp } from "./src/main/startup.ts"
 
 if (process.platform !== "win32" || !process.env.CI) {
@@ -229,4 +230,12 @@ test("the checkup reads this PC", async () => {
   for (const id of ["space", "startup", "power", "memory", "uptime"]) {
     assert.notEqual(checks.find((check) => check.id === id).status, "unknown", id)
   }
+})
+
+test("the dashboard reads this PC", async () => {
+  const hardware = await readHardware()
+  console.log(hardware)
+  assert.match(hardware.powerPlan, /381b4222/i)
+  assert.ok(hardware.cpuMhz > 500 && hardware.cpuMhz < 10000)
+  assert.ok(hardware.download >= 0 && hardware.upload >= 0)
 })

@@ -36,9 +36,9 @@ const Button: React.FC<ButtonProps> = ({
     primary:
       "bg-sparkle-primary text-white hover:brightness-110 border-sparkle-secondary hover:bg-sparkle-secondary hover:border-sparkle-primary",
     outline:
-      "border border-sparkle-primary text-sparkle-primary hover:bg-sparkle-primary hover:text-white",
+      "metal-button border border-sparkle-primary text-sparkle-primary hover:bg-sparkle-primary hover:text-white",
     secondary:
-      "bg-sparkle-card border border-sparkle-secondary text-sparkle-text hover:bg-sparkle-secondary hover:border-sparkle-card",
+      "metal-button bg-sparkle-card border border-sparkle-secondary text-sparkle-text hover:bg-sparkle-secondary hover:border-sparkle-card",
     danger:
       "bg-red-600 text-white border border-red-700 hover:bg-red-700 hover:border-red-800 focus:ring-red-500",
     "": "",

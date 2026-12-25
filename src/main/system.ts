@@ -11,6 +11,7 @@ import { findBigFiles } from "./bigfiles"
 import { runCheckup } from "./checkup"
 import { endProcess, listProcesses } from "./processes"
 import { listStartupApps, setStartupApp } from "./startup"
+import { readTelemetry } from "./telemetry"
 import type { SystemInfo } from "../types"
 
 console.log = log.log
@@ -497,6 +498,7 @@ ipcMain.handle("bigfiles:show", (_event, file: string) => shell.showItemInFolder
 ipcMain.handle("checkup:run", runCheckup)
 ipcMain.handle("processes:list", listProcesses)
 ipcMain.handle("processes:end", endProcess)
+ipcMain.handle("telemetry:read", readTelemetry)
 ipcMain.handle("startup:list", listStartupApps)
 ipcMain.handle("startup:set", setStartupApp)
 ipcMain.handle("restart", restartSystem)

@@ -10,6 +10,7 @@ import Card from "@/components/ui/Card"
 import { Dropdown } from "@/components/ui/dropdown"
 
 const themes = [
+  { label: "Titanium", value: "titanium" },
   { label: "System", value: "system" },
   { label: "Dark", value: "dark" },
   { label: "Light", value: "light" },
@@ -19,7 +20,7 @@ const themes = [
 ]
 
 function Settings() {
-  const [theme, setTheme] = useState(localStorage.getItem("theme") || "system")
+  const [theme, setTheme] = useState(localStorage.getItem("theme") || "titanium")
   const [checking, setChecking] = useState(false)
   const [discordEnabled, setDiscordEnabled] = useState(true)
   const [discordLoading, setDiscordLoading] = useState(false)
@@ -50,7 +51,7 @@ function Settings() {
   }
 
   useEffect(() => {
-    document.body.classList.remove("light", "purple", "dark", "gray", "classic")
+    document.body.classList.remove("titanium", "light", "purple", "dark", "gray", "classic")
     if (theme === "system") {
       const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
@@ -163,7 +164,7 @@ function Settings() {
               <SettingCard>
                 <div className="space-y-4">
                   <h3 className="text-base font-medium text-sparkle-text">Theme</h3>
-                  <div className="grid grid-cols-6 gap-3">
+                  <div className="grid grid-cols-7 gap-3">
                     {themes.map((t) => (
                       <label
                         key={t.value}

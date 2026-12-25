@@ -48,12 +48,12 @@ function Greeting() {
   }, [])
 
   return (
-    <h1 className="text-2xl font-bold mb-4">
+    <p className="font-medium">
       {randomGreeting},{" "}
       <span className="bg-linear-to-r from-sparkle-primary to-sparkle-secondary bg-clip-text text-transparent">
         {name || "friend"}
       </span>
-    </h1>
+    </p>
   )
 }
 

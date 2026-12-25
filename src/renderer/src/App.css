@@ -140,6 +140,26 @@ layer(base);
     --color-sparkle-secondary: #2dac7d;
     --color-sparkle-accent: #2e394b;
   }
+  .titanium {
+    --color-sparkle-bg: #080b0e;
+    --color-sparkle-text: #dce5eb;
+    --color-sparkle-text-dark: #c3ced6;
+    --color-sparkle-text-darker: #a9b7c0;
+    --color-sparkle-text-secondary: #94a5af;
+    --color-sparkle-text-muted: #4d5c66;
+    --color-sparkle-card: #182027;
+    --color-sparkle-border: #3d4b55;
+    --color-sparkle-border-secondary: #2b363e;
+    --color-sparkle-primary: #58caff;
+    --color-sparkle-secondary: #65717a;
+    --color-sparkle-accent: #2a353d;
+  }
+  .titanium[data-accent="red"] {
+    --color-sparkle-primary: #ff5a6e;
+  }
+  .titanium[data-accent="amber"] {
+    --color-sparkle-primary: #ff9d4f;
+  }
   .Toastify__toast {
     background-color: var(--color-sparkle-card) !important;
     border: 1px solid var(--color-sparkle-border) !important;
@@ -173,4 +193,29 @@ button:focus {
 
 body {
   scrollbar-color: var(--color-sparkle-primary) var(--color-sparkle-bg);
+}
+
+/* brushed metal for the Titanium theme; outside the layers so it wins over the utility classes */
+.titanium .metal-panel {
+  background: linear-gradient(145deg, #263139, #10171c);
+  border-color: #566671;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #11171b;
+}
+.titanium .metal-panel:hover {
+  border-color: #7d8f9b;
+}
+.titanium .metal-button {
+  background: linear-gradient(#424d55, #171e24);
+  border: 1px solid #65717a;
+  border-radius: 5px;
+  color: var(--color-sparkle-text);
+  box-shadow: 0 3px #050709;
+}
+.titanium .metal-button:hover {
+  color: var(--color-sparkle-primary);
+  border-color: var(--color-sparkle-primary);
+}
+.titanium .bg-sparkle-primary.text-white {
+  color: #071018; /* white is unreadable on the bright accent colours */
 }
