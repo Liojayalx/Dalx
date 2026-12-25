@@ -41,3 +41,21 @@ test("explains what went wrong", async (t) => {
   })
   await assert.rejects(ask, /internet/)
 })
+
+test("tries again when Google is busy", async (t) => {
+  const answers = [503, 200]
+  const mock = t.mock.method(globalThis, "fetch", async () => {
+    const status = answers.shift()
+    const body = { candidates: [{ content: { parts: [{ text: "ok" }] } }] }
+    return new Response(JSON.stringify(status === 200 ? body : {}), { status })
+  })
+  assert.equal(await askGemini("k", tweak, 10, question), "ok")
+  assert.equal(mock.mock.callCount(), 2)
+
+  reply(t, 503, {})
+  await assert.rejects(askGemini("k", tweak, 10, question), /busy/)
+  t.mock.method(globalThis, "fetch", async () => {
+    throw new DOMException("slow", "TimeoutError")
+  })
+  await assert.rejects(askGemini("k", tweak, 10, question), /busy/)
+})

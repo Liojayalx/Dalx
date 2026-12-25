@@ -1,6 +1,5 @@
-// this alias always points to Google's newest fast model
-const URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"
+// Google is often too busy for a moment, so these are tried in order. The aliases follow its newest models.
+const MODELS = ["gemini-flash-lite-latest", "gemini-flash-lite-latest", "gemini-flash-latest"]
 
 export interface Message {
   role: "user" | "model"
@@ -38,18 +37,36 @@ export async function askGemini(
   windows: number,
   messages: Message[],
 ): Promise<string> {
-  const response = await fetch(URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: instructions(tweak, windows) }] },
-      contents: messages.map(({ role, text }) => ({ role, parts: [{ text }] })),
-    }),
-    signal: AbortSignal.timeout(60000),
-  }).catch(() => {
-    throw new Error("Couldn't reach Gemini. Check your internet connection.")
+  const request = JSON.stringify({
+    systemInstruction: { parts: [{ text: instructions(tweak, windows) }] },
+    contents: messages.map(({ role, text }) => ({ role, parts: [{ text }] })),
   })
-  const body = await response.json().catch(() => null)
+  let response: Response | undefined
+  let body: any
+  let timedOut = false
+  for (const model of MODELS) {
+    try {
+      response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: request,
+          signal: AbortSignal.timeout(20000),
+        },
+      )
+      body = await response.json()
+      if (response.status < 500) break
+    } catch (error) {
+      if ((error as Error).name === "TimeoutError") timedOut = true
+    }
+  }
+  if (!response && !timedOut) {
+    throw new Error("Couldn't reach Gemini. Check your internet connection.")
+  }
+  if (!response || response.status >= 500) {
+    throw new Error("Gemini is too busy right now. Try again in a minute.")
+  }
 
   if (!response.ok) {
     const message = body?.error?.message ?? ""
