@@ -77,7 +77,7 @@ async function startDiscordRPC(): Promise<boolean> {
 
 function stopDiscordRPC(): boolean {
   if (rpcClient) {
-    rpcClient.destroy()
+    rpcClient.destroy().catch(() => {}) // rejects when it never connected, e.g. Discord is closed
     rpcClient = null
     console.log("(rpc.js) ", "Discord RPC disconnected")
   }

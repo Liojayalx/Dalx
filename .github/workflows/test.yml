@@ -73,18 +73,22 @@ jobs:
       - name: Check that the app starts
         run: |
           $env:ELECTRON_ENABLE_LOGGING = "1"
-          $installed = "$env:LOCALAPPDATA\Programs\sparkle"
-          Copy-Item dist/win-unpacked $installed -Recurse
-          $build = (Resolve-Path dist/win-unpacked).Path
+          Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System | Select-Object EnableLUA, ConsentPromptBehaviorAdmin, FilterAdministratorToken | Format-List
+          whoami /groups | Select-String "Mandatory Label"
+          "Session: $((Get-Process -Id $PID).SessionId)"
+          npx electron-builder --dir --publish never "-c.win.requestedExecutionLevel=asInvoker" "-c.directories.output=dist2" | Out-Null
+          New-Item -ItemType Directory plain | Out-Null
+          '{"name":"plain","main":"main.js"}' | Set-Content plain/package.json
+          'const { app, BrowserWindow } = require("electron"); app.whenReady().then(() => new BrowserWindow().loadURL("about:blank"))' | Set-Content plain/main.js
+          $electron = "node_modules/electron/dist/electron.exe"
           $n = 0
-          foreach ($try in @(@($build, ""), @($installed, ""), @($installed, "--disable-gpu"), @($installed, "--no-sandbox"))) {
+          foreach ($try in @(@("plain electron", $electron, "plain"), @("our code, plain electron", $electron, "."), @("our build, no admin flag", "dist2/win-unpacked/sparkle.exe", ""), @("our build", "dist/win-unpacked/sparkle.exe", ""))) {
             $n++
-            $arguments = "--user-data-dir=$env:TEMP\try$n $($try[1])"
-            $app = Start-Process "$($try[0])\sparkle.exe" $arguments -PassThru -RedirectStandardError "err$n.txt" -RedirectStandardOutput "out$n.txt"
+            $app = Start-Process $try[1] "$($try[2]) --user-data-dir=$env:TEMP\try$n" -PassThru -RedirectStandardError "err$n.txt" -RedirectStandardOutput "out$n.txt"
             $null = $app.Handle
             Start-Sleep -Seconds 12
             $app.Refresh()
-            "=== $($try -join ' ') | exited: $($app.HasExited) code: $($app.ExitCode) window: $($app.MainWindowHandle)"
-            Get-Content "err$n.txt", "out$n.txt" -TotalCount 40
+            "=== $($try[0]) | exited: $($app.HasExited) code: $($app.ExitCode) window: $($app.MainWindowHandle)"
+            Get-Content "err$n.txt", "out$n.txt" | Select-Object -First 12
             if (-not $app.HasExited) { taskkill /T /F /PID $app.Id | Out-Null }
           }
