@@ -31,6 +31,18 @@ log.initialize()
 
 if (!app.requestSingleInstanceLock()) app.exit()
 
+// sparkle.exe asks for admin rights, and on some PCs Windows then refuses to start it as a sandboxed
+// helper process, which closes the app. RunAsInvoker lets Chromium's next try through.
+let compatTimer: NodeJS.Timeout | undefined
+app.on("child-process-gone", (_event, details) => {
+  if (details.reason !== "launch-failed") return
+  console.warn("(main.js) ", logo, `${details.type} process didn't start, trying RunAsInvoker`)
+  process.env.__COMPAT_LAYER = "RunAsInvoker"
+  // cleared again so programs started from the app can still ask for admin rights
+  clearTimeout(compatTimer)
+  compatTimer = setTimeout(() => delete process.env.__COMPAT_LAYER, 15000)
+})
+
 const store = new Store()
 
 let trayInstance: any = null

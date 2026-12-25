@@ -73,22 +73,24 @@ jobs:
       - name: Check that the app starts
         run: |
           $env:ELECTRON_ENABLE_LOGGING = "1"
-          Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System | Select-Object EnableLUA, ConsentPromptBehaviorAdmin, FilterAdministratorToken | Format-List
-          whoami /groups | Select-String "Mandatory Label"
-          "Session: $((Get-Process -Id $PID).SessionId)"
-          npx electron-builder --dir --publish never "-c.win.requestedExecutionLevel=asInvoker" "-c.directories.output=dist2" | Out-Null
-          New-Item -ItemType Directory plain | Out-Null
-          '{"name":"plain","main":"main.js"}' | Set-Content plain/package.json
-          'const { app, BrowserWindow } = require("electron"); app.whenReady().then(() => new BrowserWindow().loadURL("about:blank"))' | Set-Content plain/main.js
-          $electron = "node_modules/electron/dist/electron.exe"
-          $n = 0
-          foreach ($try in @(@("plain electron", $electron, "plain"), @("our code, plain electron", $electron, "."), @("our build, no admin flag", "dist2/win-unpacked/sparkle.exe", ""), @("our build", "dist/win-unpacked/sparkle.exe", ""))) {
-            $n++
-            $app = Start-Process $try[1] "$($try[2]) --user-data-dir=$env:TEMP\try$n" -PassThru -RedirectStandardError "err$n.txt" -RedirectStandardOutput "out$n.txt"
-            $null = $app.Handle
-            Start-Sleep -Seconds 12
-            $app.Refresh()
-            "=== $($try[0]) | exited: $($app.HasExited) code: $($app.ExitCode) window: $($app.MainWindowHandle)"
-            Get-Content "err$n.txt", "out$n.txt" | Select-Object -First 12
-            if (-not $app.HasExited) { taskkill /T /F /PID $app.Id | Out-Null }
-          }
+          $app = Start-Process dist/win-unpacked/sparkle.exe -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt
+          $null = $app.Handle # keeps the exit code readable
+          Start-Sleep -Seconds 25
+          $app.Refresh()
+          Get-Content err.txt, out.txt
+          Get-CimInstance Win32_Process -Filter "Name='sparkle.exe'" | ForEach-Object { "process: " + $_.CommandLine }
+          if ($app.HasExited) { throw "The app closed with code $($app.ExitCode)" }
+          if (-not $app.MainWindowHandle) { throw "The app never opened a window" }
+
+      - name: Compare with RunAsInvoker set from the start
+        if: ${{ !cancelled() }}
+        run: |
+          taskkill /T /F /IM sparkle.exe
+          $env:ELECTRON_ENABLE_LOGGING = "1"
+          $env:__COMPAT_LAYER = "RunAsInvoker"
+          $app = Start-Process dist/win-unpacked/sparkle.exe -PassThru -RedirectStandardError err2.txt -RedirectStandardOutput out2.txt
+          $null = $app.Handle
+          Start-Sleep -Seconds 12
+          $app.Refresh()
+          "=== env | exited: $($app.HasExited) window: $($app.MainWindowHandle)"
+          Get-Content err2.txt, out2.txt | Select-Object -First 15
