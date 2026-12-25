@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowDown, Search } from "lucide-react"
 import { toast } from "react-toastify"
 import log from "electron-log/renderer"
 import RootDiv from "@/components/rootdiv"
+import StartupApps from "@/components/startupapps"
 import Button from "@/components/ui/button"
 import Card from "@/components/ui/Card"
 import Modal from "@/components/ui/modal"
@@ -33,7 +34,7 @@ const formatMemory = (bytes: number) => {
   return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb.toFixed(0)} MB`
 }
 
-function Processes() {
+function RunningApps() {
   const [processes, setProcesses] = useState<AppProcess[] | null>(null)
   const [error, setError] = useState(false)
   const [search, setSearch] = useState("")
@@ -105,92 +106,120 @@ function Processes() {
           </div>
         </div>
       </Modal>
-      <RootDiv>
-        <div className="max-w-[1800px] mx-auto space-y-4">
-          <LargeInput
-            icon={Search}
-            placeholder="Search processes..."
-            aria-label="Search processes"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          {error && (
-            <p role="alert" className="flex items-center gap-2 text-sm text-red-500">
-              <AlertTriangle size={16} /> Couldn&apos;t read the running processes. Trying again...
+      <div className="space-y-4">
+        <LargeInput
+          icon={Search}
+          placeholder="Search processes..."
+          aria-label="Search processes"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        {error && (
+          <p role="alert" className="flex items-center gap-2 text-sm text-red-500">
+            <AlertTriangle size={16} /> Couldn&apos;t read the running processes. Trying again...
+          </p>
+        )}
+        <Card className="overflow-hidden">
+          <table className="w-full table-fixed text-sm text-sparkle-text">
+            <thead>
+              <tr className="border-b border-sparkle-border text-sparkle-text-secondary">
+                {columns.map(({ key, label }) => (
+                  <th
+                    key={key}
+                    aria-sort={
+                      sortKey !== key ? "none" : key === "name" ? "ascending" : "descending"
+                    }
+                    className={`px-5 py-3 font-medium ${key === "name" ? "text-left" : "w-28 text-right"}`}
+                  >
+                    <button
+                      className="inline-flex items-center gap-1 hover:text-sparkle-text"
+                      onClick={() => setSortKey(key)}
+                    >
+                      {label}
+                      <ArrowDown size={14} className={sortKey === key ? "" : "invisible"} />
+                    </button>
+                  </th>
+                ))}
+                <th className="w-32">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((p) => (
+                <tr key={p.id} className="h-12 border-b border-sparkle-border last:border-0">
+                  <td className="px-5 truncate" title={p.id}>
+                    {p.name}
+                    {p.count > 1 && (
+                      <span className="text-sparkle-text-secondary"> ({p.count})</span>
+                    )}
+                  </td>
+                  <td className="px-5 text-right tabular-nums">{p.cpu.toFixed(1)}%</td>
+                  <td className="px-5 text-right tabular-nums">{formatMemory(p.memory)}</td>
+                  <td className="px-5">
+                    {p.system ? (
+                      <span
+                        className="block text-right text-xs text-sparkle-text-secondary"
+                        title="Needed by Windows or Sparkle, so it can't be ended here"
+                      >
+                        Protected
+                      </span>
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        className="ml-auto whitespace-nowrap"
+                        aria-label={`End ${p.name}`}
+                        onClick={() => {
+                          setSelected(p)
+                          setModalOpen(true)
+                        }}
+                      >
+                        End task
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {visible.length === 0 && !error && (
+            <p className="p-8 text-center text-sparkle-text-secondary">
+              {processes ? "No processes match your search" : "Loading processes..."}
             </p>
           )}
-          <Card className="overflow-hidden">
-            <table className="w-full table-fixed text-sm text-sparkle-text">
-              <thead>
-                <tr className="border-b border-sparkle-border text-sparkle-text-secondary">
-                  {columns.map(({ key, label }) => (
-                    <th
-                      key={key}
-                      aria-sort={
-                        sortKey !== key ? "none" : key === "name" ? "ascending" : "descending"
-                      }
-                      className={`px-5 py-3 font-medium ${key === "name" ? "text-left" : "w-28 text-right"}`}
-                    >
-                      <button
-                        className="inline-flex items-center gap-1 hover:text-sparkle-text"
-                        onClick={() => setSortKey(key)}
-                      >
-                        {label}
-                        <ArrowDown size={14} className={sortKey === key ? "" : "invisible"} />
-                      </button>
-                    </th>
-                  ))}
-                  <th className="w-32">
-                    <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((p) => (
-                  <tr key={p.id} className="h-12 border-b border-sparkle-border last:border-0">
-                    <td className="px-5 truncate" title={p.id}>
-                      {p.name}
-                      {p.count > 1 && (
-                        <span className="text-sparkle-text-secondary"> ({p.count})</span>
-                      )}
-                    </td>
-                    <td className="px-5 text-right tabular-nums">{p.cpu.toFixed(1)}%</td>
-                    <td className="px-5 text-right tabular-nums">{formatMemory(p.memory)}</td>
-                    <td className="px-5">
-                      {p.system ? (
-                        <span
-                          className="block text-right text-xs text-sparkle-text-secondary"
-                          title="Needed by Windows or Sparkle, so it can't be ended here"
-                        >
-                          Protected
-                        </span>
-                      ) : (
-                        <Button
-                          variant="secondary"
-                          className="ml-auto whitespace-nowrap"
-                          aria-label={`End ${p.name}`}
-                          onClick={() => {
-                            setSelected(p)
-                            setModalOpen(true)
-                          }}
-                        >
-                          End task
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {visible.length === 0 && !error && (
-              <p className="p-8 text-center text-sparkle-text-secondary">
-                {processes ? "No processes match your search" : "Loading processes..."}
-              </p>
-            )}
-          </Card>
-        </div>
-      </RootDiv>
+        </Card>
+      </div>
     </>
+  )
+}
+
+const views = { running: "Running apps", startup: "Startup apps" }
+
+function Processes() {
+  const [view, setView] = useState<keyof typeof views>("running")
+
+  return (
+    <RootDiv>
+      <div className="max-w-[1800px] mx-auto space-y-4">
+        <div className="flex gap-2">
+          {Object.entries(views).map(([id, label]) => (
+            <button
+              key={id}
+              aria-pressed={view === id}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 active:scale-95 border ${
+                view === id
+                  ? "bg-sparkle-primary text-white border-sparkle-border"
+                  : "bg-sparkle-card/50 text-sparkle-text-secondary hover:bg-sparkle-border border-sparkle-border-secondary"
+              }`}
+              onClick={() => setView(id as keyof typeof views)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {view === "running" ? <RunningApps /> : <StartupApps />}
+      </div>
+    </RootDiv>
   )
 }
 

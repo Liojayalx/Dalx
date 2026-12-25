@@ -28,8 +28,6 @@ export interface CpuSample {
 }
 
 const QUERY = `
-$ErrorActionPreference = 'Stop'
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
 Get-CimInstance Win32_Process -Property Name,ProcessId,ExecutablePath,WorkingSetSize,KernelModeTime,UserModeTime |
   Where-Object ProcessId -ne 0 |
   Select-Object Name,ProcessId,ExecutablePath,WorkingSetSize,@{n='CpuTime';e={$_.KernelModeTime + $_.UserModeTime}} |
@@ -81,12 +79,20 @@ export function groupProcesses(
   return [...apps.values()]
 }
 
+/** Runs a short command and returns its output. Pass untrusted text through env, not the script. */
+export async function runCommand(script: string, env?: Record<string, string>): Promise<string> {
+  const setup =
+    "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [Text.Encoding]::UTF8\n"
+  const { stdout } = await execFileAsync(
+    "powershell.exe",
+    ["-NoProfile", "-Command", setup + script],
+    { windowsHide: true, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ...env } },
+  )
+  return stdout
+}
+
 async function queryProcesses(): Promise<RawProcess[]> {
-  const { stdout } = await execFileAsync("powershell.exe", ["-NoProfile", "-Command", QUERY], {
-    windowsHide: true,
-    maxBuffer: 16 * 1024 * 1024,
-  })
-  return [JSON.parse(stdout)].flat()
+  return [JSON.parse(await runCommand(QUERY))].flat()
 }
 
 let previousSample: CpuSample | null = null

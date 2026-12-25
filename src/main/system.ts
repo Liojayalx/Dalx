@@ -8,6 +8,7 @@ import log from "electron-log"
 import { shell } from "electron"
 import { executePowerShell } from "./powershell"
 import { endProcess, listProcesses } from "./processes"
+import { listStartupApps, setStartupApp } from "./startup"
 import type { SystemInfo } from "../types"
 
 console.log = log.log
@@ -492,6 +493,8 @@ function ensureWinget(): Promise<PowerShellResult> {
 export { ensureWinget }
 ipcMain.handle("processes:list", listProcesses)
 ipcMain.handle("processes:end", endProcess)
+ipcMain.handle("startup:list", listStartupApps)
+ipcMain.handle("startup:set", setStartupApp)
 ipcMain.handle("restart", restartSystem)
 ipcMain.handle("open-log-folder", openLogFolder)
 ipcMain.handle("clear-sparkle-cache", clearSparkleCache)
