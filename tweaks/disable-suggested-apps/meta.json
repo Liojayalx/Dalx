@@ -1,0 +1,9 @@
+{
+  "name": "disable-suggested-apps",
+  "addedversion": "2.27.0",
+  "title": "Disable Suggested Apps",
+  "category": ["Privacy", "General"],
+  "recommended": true,
+  "description": "Stops Windows from installing apps you didn't ask for and showing ads in the Start menu",
+  "deepDescription": "Turns off silently installed apps, Start menu suggestions and Windows tips by setting their ContentDeliveryManager values to 0. Apps that are already installed stay."
+}

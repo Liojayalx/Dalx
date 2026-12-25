@@ -1,0 +1,10 @@
+{
+  "name": "hide-news-and-interests",
+  "addedversion": "2.27.0",
+  "title": "Hide News and Interests",
+  "category": ["Appearance", "Performance"],
+  "restart": true,
+  "windows": 10,
+  "description": "Removes the weather and news widget from the Windows 10 taskbar",
+  "deepDescription": "Turns off News and Interests with the EnableFeeds policy, so it no longer runs in the background."
+}

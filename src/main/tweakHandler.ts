@@ -6,7 +6,7 @@ import { exec } from "child_process"
 
 import { logo } from "./index"
 import { executePowerShell } from "./powershell"
-import { getWindowsBuild } from "./system"
+import { windowsVersion } from "./system"
 import si from "systeminformation"
 import log from "electron-log"
 
@@ -91,6 +91,8 @@ async function loadTweaks(): Promise<Tweak[]> {
       console.warn(`Error reading meta.json for tweak: ${name}`, error)
       continue
     }
+
+    if (meta.windows && meta.windows !== windowsVersion()) continue
 
     tweaks.push({
       name,
@@ -225,10 +227,6 @@ export const setupTweaksHandlers = (): void => {
     const tweak = tweaks.find((t) => t.name === name)
     if (!tweak) {
       throw new Error(`No apply script found for tweak: ${name}`)
-    }
-
-    if (tweak.windows11 && getWindowsBuild() < 22000) {
-      throw new Error("This tweak requires Windows 11")
     }
 
     if (isGPUTweak(tweak)) {

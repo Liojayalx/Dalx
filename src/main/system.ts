@@ -34,7 +34,7 @@ interface ClearCacheResult {
 }
 
 // os.release() is "10.0.<build>" on both Windows 10 and 11; 11 starts at build 22000
-export const getWindowsBuild = (): number => Number(os.release().split(".")[2])
+export const windowsVersion = (): number => (Number(os.release().split(".")[2]) >= 22000 ? 11 : 10)
 
 async function getSystemInfo(): Promise<SystemInfo> {
   try {
@@ -114,7 +114,7 @@ async function getSystemInfo(): Promise<SystemInfo> {
       script: versionScript,
       name: "GetWindowsVersion",
     })
-    const windowsVersion = versionPsResult.success ? versionPsResult.output!.trim() : "Unknown"
+    const displayVersion = versionPsResult.success ? versionPsResult.output!.trim() : "Unknown"
 
     return {
       cpu_model: (cpuData as any).brand,
@@ -130,8 +130,7 @@ async function getSystemInfo(): Promise<SystemInfo> {
       memory_type: memoryType,
 
       os: osInfo.distro || "Windows",
-      os_build: getWindowsBuild(),
-      os_version: windowsVersion || "Unknown",
+      os_version: displayVersion || "Unknown",
 
       disk_model: primaryDisk?.name || primaryDisk?.device || "Unknown Storage",
       disk_size: cDrive?.size

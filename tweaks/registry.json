@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-25T05:29:53.429Z",
+  "version": "2026-12-25T22:00:00.419Z",
   "tweaks": [
     {
       "id": "24-hour-clock",
@@ -131,6 +131,20 @@
       "source": "https://github.com/Parcoil/Sparkle/blob/v2/tweaks/disable-fast-startup/meta.json"
     },
     {
+      "id": "disable-game-recording",
+      "title": "Disable Game Recording",
+      "description": "Stops Windows from recording your games in the background, which can improve FPS on weaker PCs",
+      "category": [
+        "Gaming",
+        "Performance"
+      ],
+      "recommended": true,
+      "reversible": true,
+      "addedversion": "2.27.0",
+      "docsurl": "https://docs.getsparkle.net/tweaks/disable-game-recording",
+      "source": "https://github.com/Parcoil/Sparkle/blob/v2/tweaks/disable-game-recording/meta.json"
+    },
+    {
       "id": "disable-gamebar",
       "title": "Disable Gamebar",
       "description": "Disables The Xbox gamebar ",
@@ -191,6 +205,34 @@
       "reversible": true,
       "docsurl": "https://docs.getsparkle.net/tweaks/disable-mouse-acceleration",
       "source": "https://github.com/Parcoil/Sparkle/blob/v2/tweaks/disable-mouse-acceleration/meta.json"
+    },
+    {
+      "id": "disable-suggested-apps",
+      "title": "Disable Suggested Apps",
+      "description": "Stops Windows from installing apps you didn't ask for and showing ads in the Start menu",
+      "category": [
+        "Privacy",
+        "General"
+      ],
+      "recommended": true,
+      "reversible": true,
+      "addedversion": "2.27.0",
+      "docsurl": "https://docs.getsparkle.net/tweaks/disable-suggested-apps",
+      "source": "https://github.com/Parcoil/Sparkle/blob/v2/tweaks/disable-suggested-apps/meta.json"
+    },
+    {
+      "id": "disable-update-sharing",
+      "title": "Disable Update Sharing",
+      "description": "Stops your PC from uploading Windows updates to other PCs",
+      "category": [
+        "Network",
+        "Gaming"
+      ],
+      "recommended": false,
+      "reversible": true,
+      "addedversion": "2.27.0",
+      "docsurl": "https://docs.getsparkle.net/tweaks/disable-update-sharing",
+      "source": "https://github.com/Parcoil/Sparkle/blob/v2/tweaks/disable-update-sharing/meta.json"
     },
     {
       "id": "disable-wifi-sense",
@@ -274,6 +316,20 @@
       "source": "https://github.com/Parcoil/Sparkle/blob/v2/tweaks/enable-optimization-for-windowed-games/meta.json"
     },
     {
+      "id": "hide-news-and-interests",
+      "title": "Hide News and Interests",
+      "description": "Removes the weather and news widget from the Windows 10 taskbar",
+      "category": [
+        "Appearance",
+        "Performance"
+      ],
+      "recommended": false,
+      "reversible": true,
+      "addedversion": "2.27.0",
+      "docsurl": "https://docs.getsparkle.net/tweaks/hide-news-and-interests",
+      "source": "https://github.com/Parcoil/Sparkle/blob/v2/tweaks/hide-news-and-interests/meta.json"
+    },
+    {
       "id": "hide-taskview-and-widgets",
       "title": "Hide Taskview and Widgets",
       "description": "Hides the Taskview and Widgets buttons on the taskbar.",
@@ -326,6 +382,20 @@
       "reversible": false,
       "docsurl": "https://docs.getsparkle.net/tweaks/optimize-nvidia-settings",
       "source": "https://github.com/Parcoil/Sparkle/blob/v2/tweaks/optimize-nvidia-settings/meta.json"
+    },
+    {
+      "id": "reduce-visual-effects",
+      "title": "Reduce Visual Effects",
+      "description": "Turns off transparency and window animations so older PCs feel quicker",
+      "category": [
+        "Performance",
+        "Appearance"
+      ],
+      "recommended": false,
+      "reversible": true,
+      "addedversion": "2.27.0",
+      "docsurl": "https://docs.getsparkle.net/tweaks/reduce-visual-effects",
+      "source": "https://github.com/Parcoil/Sparkle/blob/v2/tweaks/reduce-visual-effects/meta.json"
     },
     {
       "id": "remove-gaming-apps",

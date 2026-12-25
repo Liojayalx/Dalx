@@ -1,0 +1,9 @@
+{
+  "name": "reduce-visual-effects",
+  "addedversion": "2.27.0",
+  "title": "Reduce Visual Effects",
+  "category": ["Performance", "Appearance"],
+  "restart": true,
+  "description": "Turns off transparency and window animations so older PCs feel quicker",
+  "deepDescription": "Turns off transparency, taskbar animations and the minimize and maximize animation. Takes full effect after you sign in again."
+}
