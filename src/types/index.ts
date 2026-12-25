@@ -20,6 +20,7 @@ export interface SystemInfo {
   memory_type?: string
   os?: string
   os_version?: string
+  os_build?: number
   disk_model?: string
   disk_size?: string
 }
@@ -39,6 +40,7 @@ export interface Tweak {
   top?: boolean
   reversible?: boolean
   warning?: string
+  windows11?: boolean
   recommended?: boolean
   addedversion?: string
   updatedversion?: string

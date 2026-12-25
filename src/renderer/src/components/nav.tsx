@@ -2,6 +2,7 @@ import { invoke } from "@/lib/electron"
 import { broom } from "@lucide/lab"
 import { clsx } from "clsx"
 import {
+  Activity,
   Box,
   EthernetPort,
   Folder,
@@ -24,6 +25,7 @@ import Modal from "./ui/modal"
 const tabIcons = {
   home: <Home size={20} />,
   tweaks: <Wrench size={20} />,
+  processes: <Activity size={20} />,
   clean: <Icon iconNode={broom} size={20} />,
   backup: <Folder size={20} />,
   utilities: <Box size={20} />,
@@ -36,6 +38,7 @@ const tabs = {
   home: { label: "Dashboard", path: "/" },
   tweaks: { label: "Tweaks", path: "/tweaks" },
   utilities: { label: "Utilities", path: "/utilities" },
+  processes: { label: "Task Manager", path: "/processes" },
   clean: { label: "Cleaner", path: "/clean" },
   backup: { label: "Restore Points", path: "/backup" },
   dns: { label: "DNS Manager", path: "/dns" },

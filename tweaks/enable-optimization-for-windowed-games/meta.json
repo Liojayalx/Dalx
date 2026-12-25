@@ -4,5 +4,6 @@
   "category": ["General", "Performance", "Gaming"],
   "restart": true,
   "description": "Enables Optimization For Windowed Games on windows",
-  "deepDescription": "Enables Optimization For Windowed Games on Windows"
+  "deepDescription": "Enables Optimization For Windowed Games on Windows",
+  "windows11": true
 }

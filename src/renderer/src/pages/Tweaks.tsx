@@ -49,6 +49,10 @@ function Tweaks() {
       return { compatible: true }
     }
 
+    if (tweak.windows11 && systemInfo.os_build && systemInfo.os_build < 22000) {
+      return { compatible: false, reason: "Requires Windows 11" }
+    }
+
     if (tweak.category && tweak.category.includes("GPU")) {
       if (!systemInfo.hasGPU) {
         return { compatible: false, reason: "Requires a dedicated GPU" }
@@ -141,9 +145,12 @@ function Tweaks() {
       console.error(`Error toggling tweak ${tweak.title}:`, error)
       log.error(`Error toggling tweak ${tweak.title}:`, error)
       await setTweakState(tweak.name, previous)
+      const cancelled = String(error).endsWith("Cancelled")
       toast.update(loadingToastId, {
-        render: `Failed to ${enable ? "apply" : "unapply"} tweak: ${tweak.title}. See logs in Settings.`,
-        type: "error",
+        render: cancelled
+          ? `Cancelled: ${tweak.title}`
+          : `Failed to ${enable ? "apply" : "unapply"} tweak: ${tweak.title}. See logs in Settings.`,
+        type: cancelled ? "info" : "error",
         isLoading: false,
         autoClose: 5000,
       })

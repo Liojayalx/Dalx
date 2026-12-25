@@ -7,6 +7,7 @@ import path from "path"
 import log from "electron-log"
 import { shell } from "electron"
 import { executePowerShell } from "./powershell"
+import { endProcess, listProcesses } from "./processes"
 import type { SystemInfo } from "../types"
 
 console.log = log.log
@@ -30,6 +31,9 @@ interface ClearCacheResult {
   success: boolean
   error?: string
 }
+
+// os.release() is "10.0.<build>" on both Windows 10 and 11; 11 starts at build 22000
+export const getWindowsBuild = (): number => Number(os.release().split(".")[2])
 
 async function getSystemInfo(): Promise<SystemInfo> {
   try {
@@ -125,6 +129,7 @@ async function getSystemInfo(): Promise<SystemInfo> {
       memory_type: memoryType,
 
       os: osInfo.distro || "Windows",
+      os_build: getWindowsBuild(),
       os_version: windowsVersion || "Unknown",
 
       disk_model: primaryDisk?.name || primaryDisk?.device || "Unknown Storage",
@@ -485,6 +490,8 @@ function ensureWinget(): Promise<PowerShellResult> {
 }
 
 export { ensureWinget }
+ipcMain.handle("processes:list", listProcesses)
+ipcMain.handle("processes:end", endProcess)
 ipcMain.handle("restart", restartSystem)
 ipcMain.handle("open-log-folder", openLogFolder)
 ipcMain.handle("clear-sparkle-cache", clearSparkleCache)

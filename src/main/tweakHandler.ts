@@ -6,6 +6,7 @@ import { exec } from "child_process"
 
 import { logo } from "./index"
 import { executePowerShell } from "./powershell"
+import { getWindowsBuild } from "./system"
 import si from "systeminformation"
 import log from "electron-log"
 
@@ -183,6 +184,7 @@ function NvidiaProfileInspector(): Promise<string> {
 async function runTweakScript(name: string, script: string): Promise<void> {
   const result = await executePowerShell(null, { script, name })
   if (!result.success) throw new Error(result.error)
+  if (result.output?.includes("Operation cancelled by user")) throw new Error("Cancelled")
 }
 
 export const setupTweaksHandlers = (): void => {
@@ -223,6 +225,10 @@ export const setupTweaksHandlers = (): void => {
     const tweak = tweaks.find((t) => t.name === name)
     if (!tweak) {
       throw new Error(`No apply script found for tweak: ${name}`)
+    }
+
+    if (tweak.windows11 && getWindowsBuild() < 22000) {
+      throw new Error("This tweak requires Windows 11")
     }
 
     if (isGPUTweak(tweak)) {

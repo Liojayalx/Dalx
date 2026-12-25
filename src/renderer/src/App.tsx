@@ -10,6 +10,7 @@ import Clean from "./pages/Clean"
 import Apps from "./pages/Apps"
 import Utilities from "./pages/Utilities"
 import DNS from "./pages/DNS"
+import Processes from "./pages/Processes"
 import Settings from "./pages/Settings"
 import Backup from "./pages/Backup"
 import FirstTime from "./components/firsttime"
@@ -82,6 +83,7 @@ function App() {
             <Route path="/clean" element={<Clean />} />
             <Route path="/backup" element={<Backup />} />
             <Route path="/utilities" element={<Utilities />} />
+            <Route path="/processes" element={<Processes />} />
             <Route path="/dns" element={<DNS />} />
             <Route path="/apps" element={<Apps />} />
             <Route path="/settings" element={<Settings />} />
