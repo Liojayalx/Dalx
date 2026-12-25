@@ -1,4 +1,5 @@
-import { ipcMain, app, IpcMainInvokeEvent } from "electron"
+import { ipcMain, app, safeStorage, IpcMainInvokeEvent } from "electron"
+import Store from "electron-store"
 import fs from "fs/promises"
 import fsSync from "fs"
 import path from "path"
@@ -7,6 +8,7 @@ import { exec } from "child_process"
 import { logo } from "./index"
 import { executePowerShell } from "./powershell"
 import { windowsVersion } from "./system"
+import { askGemini, InvalidKeyError, Message } from "./gemini"
 import si from "systeminformation"
 import log from "electron-log"
 
@@ -259,6 +261,30 @@ export const setupTweaksHandlers = (): void => {
     }
     return runTweakScript(name, tweak.psunapply)
   })
+
+  const store = new Store()
+
+  ipcMain.handle("ai:has-key", () => store.has("gemini-key"))
+
+  ipcMain.handle("ai:set-key", (_event: IpcMainInvokeEvent, key: string): void => {
+    if (key) store.set("gemini-key", safeStorage.encryptString(key).toString("base64"))
+    else store.delete("gemini-key")
+  })
+
+  ipcMain.handle(
+    "ai:ask",
+    async (_event: IpcMainInvokeEvent, payload: { name: string; messages: Message[] }) => {
+      const tweak = (await loadTweaks()).find((t) => t.name === payload.name)
+      if (!tweak) throw new Error(`Tweak not found: ${payload.name}`)
+      const key = safeStorage.decryptString(Buffer.from(String(store.get("gemini-key")), "base64"))
+      try {
+        return await askGemini(key, tweak, windowsVersion(), payload.messages)
+      } catch (error) {
+        if (error instanceof InvalidKeyError) store.delete("gemini-key")
+        throw error
+      }
+    },
+  )
 
   ipcMain.handle("nvidia-inspector", (_: any, _args: any): Promise<string> => {
     return NvidiaProfileInspector()

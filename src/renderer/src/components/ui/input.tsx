@@ -8,6 +8,7 @@ interface InputProps {
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void
   className?: string
   placeholder?: string
+  maxLength?: number
   Icon?: LucideIcon
 }
 

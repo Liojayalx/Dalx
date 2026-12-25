@@ -11,11 +11,13 @@ import {
   Paintbrush,
   ExternalLink,
   Undo2,
+  Sparkles,
 } from "lucide-react"
 import { toast } from "react-toastify"
 import RootDiv from "@/components/rootdiv"
 import Tooltip from "@/components/ui/tooltip"
 import Modal from "@/components/ui/modal"
+import AskTweak from "@/components/asktweak"
 import { invoke } from "@/lib/electron"
 import useRestartStore from "@/store/restartState"
 import useSystemStore from "@/store/systemInfo"
@@ -42,6 +44,7 @@ function Tweaks() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [bulkAction, setBulkAction] = useState<"quick" | "undo" | null>(null)
   const [isBusy, setIsBusy] = useState(false)
+  const [askedTweak, setAskedTweak] = useState<Tweak | null>(null)
   const [selectedTweak, setSelectedTweak] = useState<Tweak | null>(null)
 
   const { setNeedsRestart } = useRestartStore()
@@ -306,6 +309,7 @@ function Tweaks() {
           </div>
         </div>
       </Modal>
+      {askedTweak && <AskTweak tweak={askedTweak} onClose={() => setAskedTweak(null)} />}
       <Modal open={bulkAction !== null} onClose={() => setBulkAction(null)}>
         <div className="bg-sparkle-card border border-sparkle-border rounded-2xl p-6 shadow-xl max-w-lg w-full mx-4">
           <h3 className="text-xl font-semibold text-sparkle-text mb-3">
@@ -403,7 +407,7 @@ function Tweaks() {
                 const originalIndex = tweaks.indexOf(tweak)
                 return (
                   <Card key={originalIndex} className=" p-0 h-52">
-                    <div className="p-5 flex flex-col h-[260px]">
+                    <div className="p-5 flex flex-col h-full">
                       <div className="flex items-center justify-between mb-3">
                         {tweak.category && (
                           <div className="flex items-center gap-2 flex-wrap">
@@ -468,6 +472,14 @@ function Tweaks() {
                           </div>
                         )}
                         <div className="flex items-center m-0 gap-2">
+                          <Button
+                            variant="secondary"
+                            className="px-2! py-1! text-xs flex items-center gap-1"
+                            aria-label={`Ask AI about ${tweak.title}`}
+                            onClick={() => setAskedTweak(tweak)}
+                          >
+                            <Sparkles className="w-3 h-3" /> Ask
+                          </Button>
                           <Button
                             variant="secondary"
                             className="px-2! py-1! text-xs flex items-center gap-1"
