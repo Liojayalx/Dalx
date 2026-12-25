@@ -15,6 +15,10 @@ for (const { name: dir } of fs
     assert.ok(meta.name && meta.title && meta.description && meta.category?.length)
     // the NVIDIA tweak runs an exe instead of a script
     if (dir !== "optimize-nvidia-settings") assert.ok(apply, "apply.ps1 missing")
+    if (meta.quick) {
+      assert.ok(meta.reversible !== false && !meta.warning && !meta.modal, "too risky for quick")
+      assert.doesNotMatch(apply, /winget|Appx|Service|bcdedit|powercfg|netsh|Remove-Item /)
+    }
     if (meta.reversible === false) return
     assert.ok(unapply, "reversible tweak without unapply.ps1")
 

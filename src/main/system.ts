@@ -7,6 +7,7 @@ import path from "path"
 import log from "electron-log"
 import { shell } from "electron"
 import { executePowerShell } from "./powershell"
+import { findBigFiles } from "./bigfiles"
 import { runCheckup } from "./checkup"
 import { endProcess, listProcesses } from "./processes"
 import { listStartupApps, setStartupApp } from "./startup"
@@ -491,6 +492,8 @@ function ensureWinget(): Promise<PowerShellResult> {
 }
 
 export { ensureWinget }
+ipcMain.handle("bigfiles:find", () => findBigFiles(os.homedir()))
+ipcMain.handle("bigfiles:show", (_event, file: string) => shell.showItemInFolder(file))
 ipcMain.handle("checkup:run", runCheckup)
 ipcMain.handle("processes:list", listProcesses)
 ipcMain.handle("processes:end", endProcess)

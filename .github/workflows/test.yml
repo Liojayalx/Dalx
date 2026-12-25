@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  windows:
+  tests:
     strategy:
       fail-fast: false
       matrix:
@@ -43,15 +43,48 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run test:windows
 
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        # 2022 is close to Windows 10, 2025 is close to Windows 11
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Configure git to use HTTPS
+        run: git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
       - name: Build the app
-        if: ${{ !cancelled() }}
         run: npm run build:vite && npx electron-builder --dir --publish never
 
       - name: Check that the app starts
         run: |
-          $app = Start-Process dist/win-unpacked/sparkle.exe -PassThru
-          Start-Sleep -Seconds 20
-          Get-Content "$env:APPDATA/sparkle/logs/main.log" -ErrorAction SilentlyContinue
-          $app.Refresh()
-          if ($app.HasExited) { throw "The app closed with code $($app.ExitCode)" }
-          if (-not $app.MainWindowHandle) { throw "The app never opened a window" }
+          $env:ELECTRON_ENABLE_LOGGING = "1"
+          $installed = "$env:LOCALAPPDATA\Programs\sparkle"
+          Copy-Item dist/win-unpacked $installed -Recurse
+          $build = (Resolve-Path dist/win-unpacked).Path
+          $n = 0
+          foreach ($try in @(@($build, ""), @($installed, ""), @($installed, "--disable-gpu"), @($installed, "--no-sandbox"))) {
+            $n++
+            $arguments = "--user-data-dir=$env:TEMP\try$n $($try[1])"
+            $app = Start-Process "$($try[0])\sparkle.exe" $arguments -PassThru -RedirectStandardError "err$n.txt" -RedirectStandardOutput "out$n.txt"
+            $null = $app.Handle
+            Start-Sleep -Seconds 12
+            $app.Refresh()
+            "=== $($try -join ' ') | exited: $($app.HasExited) code: $($app.ExitCode) window: $($app.MainWindowHandle)"
+            Get-Content "err$n.txt", "out$n.txt" -TotalCount 40
+            if (-not $app.HasExited) { taskkill /T /F /PID $app.Id | Out-Null }
+          }

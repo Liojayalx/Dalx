@@ -40,8 +40,8 @@ function Tweaks() {
   const [activeCategory, setActiveCategory] = useState("All")
   const [modalContent, setModalContent] = useState<string | boolean | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [undoModalOpen, setUndoModalOpen] = useState(false)
-  const [isUndoing, setIsUndoing] = useState(false)
+  const [bulkAction, setBulkAction] = useState<"quick" | "undo" | null>(null)
+  const [isBusy, setIsBusy] = useState(false)
   const [selectedTweak, setSelectedTweak] = useState<Tweak | null>(null)
 
   const { setNeedsRestart } = useRestartStore()
@@ -167,16 +167,19 @@ function Tweaks() {
   const undoable = activeTweaks.filter((t) => t.reversible !== false)
   const permanent = activeTweaks.filter((t) => t.reversible === false)
 
-  const undoAll = async () => {
-    setUndoModalOpen(false)
-    setIsUndoing(true)
-    const toastId = toast.loading("Undoing tweaks...")
+  const quickTweaks = tweaks.filter((t) => t.quick && !toggleStates[t.name])
+
+  const runMany = async (list: Tweak[], enable: boolean) => {
+    setBulkAction(null)
+    setIsBusy(true)
+    const verb = enable ? "Applying" : "Undoing"
+    const toastId = toast.loading(`${verb} tweaks...`)
     const failed: (string | undefined)[] = []
 
-    for (const [i, tweak] of undoable.entries()) {
-      toast.update(toastId, { render: `Undoing ${i + 1} of ${undoable.length}: ${tweak.title}` })
+    for (const [i, tweak] of list.entries()) {
+      toast.update(toastId, { render: `${verb} ${i + 1} of ${list.length}: ${tweak.title}` })
       try {
-        await runTweak(tweak, false)
+        await runTweak(tweak, enable)
       } catch {
         failed.push(tweak.title) // runTweak logged it; keep going with the rest
       }
@@ -184,13 +187,13 @@ function Tweaks() {
 
     toast.update(toastId, {
       render: failed.length
-        ? `Couldn't undo: ${failed.join(", ")}. See logs in Settings.`
-        : "All tweaks undone",
+        ? `Couldn't ${enable ? "apply" : "undo"}: ${failed.join(", ")}. See logs in Settings.`
+        : `All ${list.length} tweaks ${enable ? "applied" : "undone"}`,
       type: failed.length ? "error" : "success",
       isLoading: false,
       autoClose: failed.length ? 10000 : 3000,
     })
-    setIsUndoing(false)
+    setIsBusy(false)
   }
 
   const handleToggle = async (index) => {
@@ -303,24 +306,44 @@ function Tweaks() {
           </div>
         </div>
       </Modal>
-      <Modal open={undoModalOpen} onClose={() => setUndoModalOpen(false)}>
+      <Modal open={bulkAction !== null} onClose={() => setBulkAction(null)}>
         <div className="bg-sparkle-card border border-sparkle-border rounded-2xl p-6 shadow-xl max-w-lg w-full mx-4">
-          <h3 className="text-xl font-semibold text-sparkle-text mb-3">Undo all tweaks?</h3>
+          <h3 className="text-xl font-semibold text-sparkle-text mb-3">
+            {bulkAction === "quick" ? "Quick optimize?" : "Undo all tweaks?"}
+          </h3>
           <div className="text-sparkle-text-secondary text-sm leading-6 max-h-64 overflow-y-auto custom-scrollbar mb-6 space-y-3">
-            <p>This turns off: {undoable.map((t) => t.title).join(", ")}.</p>
-            <p>
-              Apps those tweaks removed, such as OneDrive, get installed again. The taskbar may
-              disappear for a moment.
-            </p>
-            {permanent.length > 0 && (
-              <p>Can&apos;t be undone here: {permanent.map((t) => t.title).join(", ")}.</p>
+            {bulkAction === "quick" ? (
+              <>
+                <p>This turns on: {quickTweaks.map((t) => t.title).join(", ")}.</p>
+                <p>
+                  They only change settings, remove nothing, and can all be undone. Xbox Game Bar
+                  recording stops working while Disable Game Recording is on.
+                </p>
+              </>
+            ) : (
+              <>
+                <p>This turns off: {undoable.map((t) => t.title).join(", ")}.</p>
+                <p>
+                  Apps those tweaks removed, such as OneDrive, get installed again. The taskbar may
+                  disappear for a moment.
+                </p>
+                {permanent.length > 0 && (
+                  <p>Can&apos;t be undone here: {permanent.map((t) => t.title).join(", ")}.</p>
+                )}
+              </>
             )}
           </div>
           <div className="flex justify-end gap-3">
-            <Button variant="secondary" onClick={() => setUndoModalOpen(false)}>
+            <Button variant="secondary" onClick={() => setBulkAction(null)}>
               Cancel
             </Button>
-            <Button onClick={undoAll}>Undo all</Button>
+            <Button
+              onClick={() =>
+                bulkAction === "quick" ? runMany(quickTweaks, true) : runMany(undoable, false)
+              }
+            >
+              {bulkAction === "quick" ? "Turn on" : "Undo all"}
+            </Button>
           </div>
         </div>
       </Modal>
@@ -349,16 +372,27 @@ function Tweaks() {
                     {category}
                   </button>
                 ))}
-                {undoable.length > 0 && (
-                  <Button
-                    variant="secondary"
-                    className="ml-auto gap-2"
-                    disabled={isUndoing}
-                    onClick={() => setUndoModalOpen(true)}
-                  >
-                    <Undo2 size={16} /> Undo all tweaks
-                  </Button>
-                )}
+                <div className="ml-auto flex gap-2">
+                  {undoable.length > 0 && (
+                    <Button
+                      variant="secondary"
+                      className="gap-2"
+                      disabled={isBusy}
+                      onClick={() => setBulkAction("undo")}
+                    >
+                      <Undo2 size={16} /> Undo all tweaks
+                    </Button>
+                  )}
+                  {quickTweaks.length > 0 && (
+                    <Button
+                      className="gap-2"
+                      disabled={isBusy}
+                      onClick={() => setBulkAction("quick")}
+                    >
+                      <Zap size={16} /> Quick optimize
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -468,7 +502,7 @@ function Tweaks() {
                                     <Toggle
                                       checked={toggleStates[tweak.name] || false}
                                       onChange={() => handleToggle(originalIndex)}
-                                      disabled={!compatibility.compatible || isUndoing}
+                                      disabled={!compatibility.compatible || isBusy}
                                     />
                                   </Tooltip>
                                 ) : (
@@ -479,7 +513,7 @@ function Tweaks() {
                                   >
                                     <Button
                                       onClick={() => handleButtonClick(originalIndex)}
-                                      disabled={!compatibility.compatible || isUndoing}
+                                      disabled={!compatibility.compatible || isBusy}
                                     >
                                       Apply
                                     </Button>

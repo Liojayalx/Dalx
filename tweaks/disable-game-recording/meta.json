@@ -5,5 +5,6 @@
   "category": ["Gaming", "Performance"],
   "recommended": true,
   "description": "Stops Windows from recording your games in the background, which can improve FPS on weaker PCs",
-  "deepDescription": "Turns off Game DVR capture by setting AppCaptureEnabled and GameDVR_Enabled to 0. Recording and screenshots from the Xbox Game Bar stop working until you undo it. Other recorders such as OBS are not affected."
+  "deepDescription": "Turns off Game DVR capture by setting AppCaptureEnabled and GameDVR_Enabled to 0. Recording and screenshots from the Xbox Game Bar stop working until you undo it. Other recorders such as OBS are not affected.",
+  "quick": true
 }

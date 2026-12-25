@@ -8,6 +8,7 @@ import { broom } from "@lucide/lab"
 import { toast } from "react-toastify"
 import log from "electron-log/renderer"
 import Card from "@/components/ui/Card"
+import BigFiles from "@/components/bigfiles"
 
 // deletes everything matching the paths and outputs the bytes actually freed (locked files stay)
 const cleanScript = (...paths: string[]) => `
@@ -57,6 +58,22 @@ const cleanups = [
     label: "Clear Thumbnail Cache",
     description: "Remove cached thumbnail images used by File Explorer.",
     script: cleanScript("$env:LOCALAPPDATA\\Microsoft\\Windows\\Explorer\\thumbcache_*.db"),
+  },
+  {
+    id: "shader-cache",
+    label: "Clear DirectX Shader Cache",
+    description: "Can fix graphics glitches. Games may stutter until they rebuild it.",
+    script: cleanScript("$env:LOCALAPPDATA\\D3DSCache\\*"),
+  },
+  {
+    id: "error-reports",
+    label: "Clean Crash Reports",
+    description: "Remove saved crash dumps and Windows error reports.",
+    script: cleanScript(
+      "$env:LOCALAPPDATA\\CrashDumps\\*",
+      "$env:ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\*",
+      "$env:ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\*",
+    ),
   },
 ]
 
@@ -205,6 +222,7 @@ function Clean() {
             )}
           </Button>
         </div>
+        <BigFiles formatBytes={formatBytes} />
       </div>
     </RootDiv>
   )

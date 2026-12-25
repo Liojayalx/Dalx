@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-25T22:00:00.419Z",
+  "version": "2026-12-25T22:12:00.265Z",
   "tweaks": [
     {
       "id": "24-hour-clock",
@@ -249,8 +249,8 @@
       "docsurl": "https://docs.getsparkle.net/tweaks/disable-lockscreen-tips",
       "source": "https://github.com/Parcoil/Sparkle/blob/v2/tweaks/disable-lockscreen-tips/meta.json",
       "scripts": {
-        "apply": "$ErrorActionPreference = \"Stop\"\n\n# Disable fun facts, tips, and more on the lock screen\nSet-ItemProperty -Path \"HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\" -Name \"RotatingLockScreenOverlayEnabled\" -Value 0 -Type DWord\nSet-ItemProperty -Path \"HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\" -Name \"SubscribedContent-338387Enabled\" -Value 0 -Type DWord\n",
-        "unapply": "$ErrorActionPreference = \"Stop\"\n\n# Enable fun facts, tips, and more on the lock screen\nSet-ItemProperty -Path \"HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\" -Name \"RotatingLockScreenOverlayEnabled\" -Value 1 -Type DWord\nSet-ItemProperty -Path \"HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\" -Name \"SubscribedContent-338387Enabled\" -Value 1 -Type DWord\n"
+        "apply": "$ErrorActionPreference = \"Stop\"\n\n# Disable fun facts, tips, and more on the lock screen\n$content = \"HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\"\nif (-not (Test-Path $content)) { New-Item -Path $content -Force | Out-Null }\nSet-ItemProperty -Path $content -Name \"RotatingLockScreenOverlayEnabled\" -Value 0 -Type DWord\nSet-ItemProperty -Path $content -Name \"SubscribedContent-338387Enabled\" -Value 0 -Type DWord\n",
+        "unapply": "$ErrorActionPreference = \"Stop\"\n\n# Enable fun facts, tips, and more on the lock screen\n$content = \"HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\"\nif (-not (Test-Path $content)) { New-Item -Path $content -Force | Out-Null }\nSet-ItemProperty -Path $content -Name \"RotatingLockScreenOverlayEnabled\" -Value 1 -Type DWord\nSet-ItemProperty -Path $content -Name \"SubscribedContent-338387Enabled\" -Value 1 -Type DWord\n"
       }
     },
     {

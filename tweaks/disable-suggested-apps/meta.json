@@ -5,5 +5,6 @@
   "category": ["Privacy", "General"],
   "recommended": true,
   "description": "Stops Windows from installing apps you didn't ask for and showing ads in the Start menu",
-  "deepDescription": "Turns off silently installed apps, Start menu suggestions and Windows tips by setting their ContentDeliveryManager values to 0. Apps that are already installed stay."
+  "deepDescription": "Turns off silently installed apps, Start menu suggestions and Windows tips by setting their ContentDeliveryManager values to 0. Apps that are already installed stay.",
+  "quick": true
 }

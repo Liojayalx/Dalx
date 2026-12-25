@@ -39,6 +39,7 @@ export interface Tweak {
   top?: boolean
   reversible?: boolean
   warning?: string
+  quick?: boolean
   recommended?: boolean
   addedversion?: string
   updatedversion?: string

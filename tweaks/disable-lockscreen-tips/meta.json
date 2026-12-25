@@ -2,5 +2,6 @@
   "title": "Disable Lockscreen Tips",
   "name": "disable-lockscreen-tips",
   "description": "Disables tips on the lockscreen.",
-  "category": ["General"]
+  "category": ["General"],
+  "quick": true
 }

@@ -4,5 +4,6 @@
   "title": "Disable Update Sharing",
   "category": ["Network", "Gaming"],
   "description": "Stops your PC from uploading Windows updates to other PCs",
-  "deepDescription": "Sets the Delivery Optimization policy to 0 (HTTP only), so updates come straight from Microsoft and are not shared with other PCs. Windows Update keeps working normally."
+  "deepDescription": "Sets the Delivery Optimization policy to 0 (HTTP only), so updates come straight from Microsoft and are not shared with other PCs. Windows Update keeps working normally.",
+  "quick": true
 }

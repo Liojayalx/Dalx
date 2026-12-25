@@ -42,6 +42,7 @@ Each tweak **must** have a `meta.json`. The available properties are:
 | **recommended**      | `string`  (optional)                           | Shows the user a recommended icon in the ui
 | **warning**          | `string` (optional)                | Displays an icon in the UI; hover to see the warning.                            |
 | **restart**          | `bool` (optional)                  | Shows a message that a restart is required.                                      |
+| **quick**            | `bool` (optional)                  | Part of Quick optimize. Only for harmless, reversible registry tweaks.           |
 | **windows**          | `10` or `11` (optional)            | Only shows the tweak on that Windows version.                                    |
 | **deep-description** | `string` (optional)                | Detailed description of the tweak. used for documentation. and supports markdown |
 | **links**            | `string[]` (optional)              | Related resources or references.                                                 |
