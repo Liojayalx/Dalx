@@ -21,8 +21,9 @@ import {
 } from "./system-tools.ts"
 
 const store = new Store()
-const engine = new Engine(path.join(app.getPath("userData"), "history.json"))
-const all = data.tweaks as LibraryTweak[]
+export const engine = new Engine(path.join(app.getPath("userData"), "history.json"))
+export const all = data.tweaks as LibraryTweak[]
+export const rejected = data.rejected
 
 // the page only sends ids, so nothing outside the library can be changed
 const pick = (ids: unknown): LibraryTweak[] => {
@@ -31,9 +32,9 @@ const pick = (ids: unknown): LibraryTweak[] => {
 }
 
 // the tweaks still work when the hardware can't be read
-const hardware = (): Promise<HardwareInfo | null> => readHardwareInfo().catch(() => null)
+export const hardware = (): Promise<HardwareInfo | null> => readHardwareInfo().catch(() => null)
 
-const usable = async (info: HardwareInfo | null | Promise<HardwareInfo | null>) => {
+export const usable = async (info: HardwareInfo | null | Promise<HardwareInfo | null>) => {
   // both are slow, so they run at the same time
   const [pc, states] = await Promise.all([info, engine.read(all)])
   return all
@@ -79,14 +80,17 @@ ipcMain.handle("hardware:info", async (_event, refresh) => {
 
 // services and scheduled tasks
 ipcMain.handle("services:list", listServices)
-ipcMain.handle("services:set", async (_event, { name, start }) => {
+export const findService = async (name: string, start: string) => {
   const service = (await listServices()).find((s) => s.name === name)
   if (!service || service.locked || isLocked(name)) throw new Error("This service can't be changed")
   if (!["auto", "delayed-auto", "demand", "disabled"].includes(start))
     throw new Error("Unknown mode")
   const op = { type: "service", name, value: start } as const
-  return engine.apply([custom(`service:${name}:${start}`, service.title, op)], "Services")
-})
+  return { service, change: custom(`service:${name}:${start}`, service.title, op) }
+}
+ipcMain.handle("services:set", async (_event, { name, start }) =>
+  engine.apply([(await findService(name, start)).change], "Services"),
+)
 ipcMain.handle("tasks:list", listTasks)
 ipcMain.handle("tasks:set", async (_event, { name, enabled }) => {
   const task = (await listTasks()).find((t) => t.name === name)
@@ -159,7 +163,7 @@ const presentMon = app.isPackaged
   ? path.join(process.resourcesPath, "PresentMon.exe")
   : path.resolve("resources/PresentMon.exe")
 
-ipcMain.handle("benchmark:list", async () => {
+export const listBenchmarks = async () => {
   const runs = await readRuns()
   const apps = [...new Set(runs.map((r) => r.app))]
   return apps.map((name) => {
@@ -174,7 +178,8 @@ ipcMain.handle("benchmark:list", async () => {
       low1: both ? compare(values("before", "low1"), values("after", "low1")) : null,
     }
   })
-})
+}
+ipcMain.handle("benchmark:list", listBenchmarks)
 ipcMain.handle("benchmark:record", async (_event, { group, seconds, app: name }) => {
   const run = await record(presentMon, {
     group: group === "after" ? "after" : "before",

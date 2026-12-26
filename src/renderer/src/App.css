@@ -300,3 +300,107 @@ body {
   );
   box-shadow: 0 4px 18px -6px var(--glow);
 }
+
+/* the X in NEXUS AI */
+.ai-orb {
+  position: relative;
+  width: 168px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-sparkle-primary) 34%, transparent),
+    transparent 68%
+  );
+}
+.ai-orb svg {
+  width: 46%;
+  filter: drop-shadow(0 0 14px var(--color-sparkle-primary));
+}
+.ai-orb .ring {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--color-sparkle-primary) 65%, transparent);
+  border-left-color: transparent;
+  animation: ai-turn 14s linear infinite;
+}
+.ai-orb .ring:nth-child(2) {
+  inset: 13%;
+  border-left-color: inherit;
+  border-top-color: transparent;
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+.ai-orb .ring:nth-child(3) {
+  inset: 0;
+  border-style: dashed;
+  opacity: 0.45;
+  animation-duration: 30s;
+}
+.ai-orb.busy .ring {
+  animation-duration: 2.4s;
+}
+@keyframes ai-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-orb .ring {
+    animation: none;
+  }
+}
+
+/* what the AI writes */
+.ai-text {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ai-text > * + * {
+  margin-top: 0.7em;
+}
+.ai-text :is(h1, h2, h3, h4) {
+  font-weight: 600;
+}
+.ai-text ul {
+  list-style: disc;
+}
+.ai-text ol {
+  list-style: decimal;
+}
+.ai-text :is(ul, ol) {
+  padding-left: 1.4em;
+}
+.ai-text a {
+  color: var(--color-sparkle-primary);
+  text-decoration: underline;
+}
+.ai-text :is(pre, code) {
+  background: var(--color-sparkle-accent);
+  border-radius: 6px;
+  font-size: 0.92em;
+}
+.ai-text code {
+  padding: 0.1em 0.35em;
+}
+.ai-text pre {
+  padding: 0.7em;
+  overflow-x: auto;
+}
+.ai-text table {
+  display: block;
+  overflow-x: auto;
+}
+.ai-text :is(th, td) {
+  border: 1px solid var(--color-sparkle-border-secondary);
+  padding: 0.35em 0.7em;
+  text-align: left;
+}
+.ai-text blockquote {
+  border-left: 2px solid var(--color-sparkle-primary);
+  padding-left: 0.8em;
+}

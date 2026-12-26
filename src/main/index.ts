@@ -6,6 +6,7 @@ import { IPCMode } from "@sentry/electron/main"
 import log from "electron-log"
 import "./system"
 import "./library"
+import "./ai"
 import "./powershell"
 import "./rpc"
 import "./tweakHandler"
@@ -133,7 +134,8 @@ function createWindow(): void {
   })
 
   mainWindow.webContents.setWindowOpenHandler((details: Electron.HandlerDetails) => {
-    shell.openExternal(details.url)
+    // the AI can write links too, so nothing but web pages is opened
+    if (/^https?:\/\//i.test(details.url)) shell.openExternal(details.url)
     return { action: "deny" }
   })
 

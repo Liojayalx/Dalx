@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.29.0
+
+- NEXUS AI replaces the AI Assistant. It can look at your PC when you allow it, and change things after you say yes to a
+  card that shows the old and new values
+- 11 modes, such as PC Doctor, Gaming Expert and Network Expert
+- Conversations are kept on your PC. Search, rename, export or delete them
+- Talk to it with Ctrl + Space, and let it read answers aloud
+- Attach text files and pictures
+- Memory for short facts, off until you turn it on
+- Choose who answers and with which model, test your keys, and connect your own server, like Ollama or LM Studio
+- Answers appear while they're written, and can be stopped
+- Purple is the new standard colour. Your own choice in Settings stays
+
 ## 2.28.0 (December 26, 2026)
 
 - The AI Assistant can use several free AIs at once: Google Gemini, NVIDIA, OpenRouter, Mistral and Groq. They answer

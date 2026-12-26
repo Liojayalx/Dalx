@@ -22,7 +22,7 @@ const themes = [
 const accents = { blue: "#22b8ff", purple: "#a47bff", red: "#ff5a6e", amber: "#ff9d4f" }
 
 function Settings() {
-  const [accent, setAccent] = useState(localStorage.getItem("accent") || "blue")
+  const [accent, setAccent] = useState(localStorage.getItem("accent") || "purple")
   const [theme, setTheme] = useState(localStorage.getItem("theme") || "titanium")
   const [checking, setChecking] = useState(false)
   const [discordEnabled, setDiscordEnabled] = useState(true)

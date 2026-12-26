@@ -1,19 +1,11 @@
-import { askGemini, InvalidKeyError, type Message } from "./gemini.ts"
-
-type Ask = (key: string, instructions: string, messages: Message[]) => Promise<string>
-
-export interface Provider {
-  id: string
-  name: string
-  /** where to make a key */
-  keys: string
-  ask: Ask
-}
+import { InvalidKeyError, type Message } from "./providers.ts"
 
 export interface Member {
   id: string
   name: string
   ask: (instructions: string, messages: Message[]) => Promise<string>
+  /** it may wait for the user, so the others can't give up on it */
+  patient?: boolean
 }
 
 export interface TeamAnswer {
@@ -23,128 +15,8 @@ export interface TeamAnswer {
   failed: { id: string; name: string; error: string; badKey: boolean }[]
 }
 
-/**
- * Most AI services copy OpenAI's API, so they only differ in address and models. Free models are replaced every few
- * months, so `wanted` is matched, best first, against what the service has right now.
- */
-const openAi = (name: string, url: string, maxTokens: number, wanted: RegExp[]): Ask => {
-  let found: string[] | undefined
-  const findModels = async (key: string): Promise<string[]> => {
-    if (found) return found
-    let response: Response
-    try {
-      response = await fetch(`${url}/models`, {
-        headers: { Authorization: `Bearer ${key}` },
-        signal: AbortSignal.timeout(10000),
-      })
-    } catch {
-      throw new Error(`Couldn't reach ${name}. Check your internet connection.`)
-    }
-    if (response.status === 401) {
-      throw new InvalidKeyError(`${name} didn't accept that API key. Paste it again.`)
-    }
-    const ids: string[] = ((await response.json().catch(() => null))?.data ?? []).map(
-      (m: { id: string }) => m.id,
-    )
-    const models = wanted.flatMap((pattern) => ids.find((id) => pattern.test(id)) ?? [])
-    if (!models.length) throw new Error(`${name} has no free model that NEXUS X can use right now.`)
-    return (found = models)
-  }
-  return async (key, instructions, messages) => {
-    let problem = `${name} is too busy right now. Try again in a minute.`
-    for (const model of await findModels(key)) {
-      let response: Response
-      let body: any
-      try {
-        response = await fetch(`${url}/chat/completions`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-          body: JSON.stringify({
-            model,
-            max_tokens: maxTokens,
-            messages: [
-              { role: "system", content: instructions },
-              ...messages.map(({ role, text }) => ({
-                role: role === "model" ? "assistant" : "user",
-                content: text,
-              })),
-            ],
-          }),
-          signal: AbortSignal.timeout(25000),
-        })
-        body = await response.json().catch(() => null)
-      } catch (error) {
-        if ((error as Error).name !== "TimeoutError") {
-          problem = `Couldn't reach ${name}. Check your internet connection.`
-        }
-        continue
-      }
-      const detail = String(body?.error?.message ?? body?.detail ?? "")
-      // NVIDIA says it with a 403
-      if (response.status === 401 || /authorization failed/i.test(detail)) {
-        throw new InvalidKeyError(`${name} didn't accept that API key. Paste it again.`)
-      }
-      if (response.status === 429) {
-        throw new Error(`You've reached ${name}'s limit for now. Wait a bit and try again.`)
-      }
-      // some models print their thinking first
-      const answer = String(body?.choices?.[0]?.message?.content ?? "")
-        .replace(/^[\s\S]*<\/think>/, "")
-        .trim()
-      if (response.ok && answer) return answer
-      // free models come and go, so the next one gets a try
-      problem = `${name} couldn't answer (${response.status}). ${detail}`.trim()
-    }
-    throw new Error(problem)
-  }
-}
-
-// The first one that answers writes the final text. Groq is last: its free plan allows the shortest questions.
-export const PROVIDERS: Provider[] = [
-  {
-    id: "gemini",
-    name: "Google Gemini",
-    keys: "https://aistudio.google.com/apikey",
-    ask: askGemini,
-  },
-  {
-    id: "nvidia",
-    name: "NVIDIA",
-    keys: "https://build.nvidia.com/settings/api-keys",
-    ask: openAi("NVIDIA", "https://integrate.api.nvidia.com/v1", 4000, [
-      /nemotron-[\d.]+-super/,
-      /\/glm-[\d.]+-flash/,
-      /\/qwen[\d.]+-\d+b/,
-      /nemotron-[\d.]+-ultra/,
-    ]),
-  },
-  {
-    id: "openrouter",
-    name: "OpenRouter",
-    keys: "https://openrouter.ai/settings/keys",
-    // picks a model that's free right now, so it never costs anything
-    ask: openAi("OpenRouter", "https://openrouter.ai/api/v1", 4000, [/^openrouter\/free$/]),
-  },
-  {
-    id: "mistral",
-    name: "Mistral",
-    keys: "https://console.mistral.ai/api-keys",
-    ask: openAi("Mistral", "https://api.mistral.ai/v1", 4000, [
-      /^mistral-small-latest$/,
-      /^mistral-medium-latest$/,
-    ]),
-  },
-  {
-    id: "groq",
-    name: "Groq",
-    keys: "https://console.groq.com/keys",
-    ask: openAi("Groq", "https://api.groq.com/openai/v1", 2000, [
-      /gpt-oss-120b/,
-      /gpt-oss-20b/,
-      /\/qwen/,
-    ]),
-  },
-]
+/** marks the last step, where everything comes together */
+export const NOTES = "Notes from the other AIs:"
 
 const REVIEW = `
 Several AIs answered a question about a Windows PC. You are one of them. Read the others' answers.
@@ -167,6 +39,7 @@ export async function askTeam(
 ): Promise<TeamAnswer> {
   const failed: TeamAnswer["failed"] = []
   const soon = (member: Member, answer: Promise<string>): Promise<string> => {
+    if (member.patient) return answer
     let timer: ReturnType<typeof setTimeout>
     const late = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error(`${member.name} took too long.`)), patience)
@@ -216,7 +89,7 @@ export async function askTeam(
     .join("\n\n")
   const last: Message = {
     role: "user",
-    text: `${question}\n\nNotes from the other AIs:\n\n${notes}`,
+    text: `${question}\n\n${NOTES}\n\n${notes}`,
   }
   for (const { member } of answers) {
     try {

@@ -36,7 +36,7 @@ if (!localStorage.getItem("titanium-shown")) {
   localStorage.setItem("titanium-shown", "true")
   localStorage.setItem("theme", "titanium")
 }
-document.body.dataset.accent = localStorage.getItem("accent") || "blue"
+document.body.dataset.accent = localStorage.getItem("accent") || "purple"
 
 function App() {
   const [theme, setTheme] = useState(localStorage.getItem("theme") || "titanium")

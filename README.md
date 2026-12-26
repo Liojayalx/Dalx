@@ -39,6 +39,7 @@ irm https://raw.githubusercontent.com/Liojayalx/Dalx/HEAD/get.ps1 | iex
     <li>🗑️ Manage All Temp files in one place</li>
     <li>🎛️ Install apps with the built-in Winget integration</li>
     <li>📁 Backup and Revert changes</li>
+    <li>🤖 NEXUS AI: an optional assistant that checks your PC, and asks before it changes anything</li>
     <li>⚙️ View Basic System info</li>
   </ul>
 </div>

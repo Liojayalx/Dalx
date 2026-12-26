@@ -32,13 +32,13 @@ export const sections: Section[] = [
     pages: [{ path: "/", title: "Dashboard", about: "How your PC is doing right now." }],
   },
   {
-    label: "AI Assistant",
+    label: "NEXUS AI",
     icon: Sparkles,
     pages: [
       {
         path: "/ai",
-        title: "AI Assistant",
-        about: "Ask about Windows, games and tweaks. Several AIs can answer together.",
+        title: "NEXUS AI",
+        about: "It looks at your PC, explains it, and asks before it changes anything.",
       },
     ],
   },

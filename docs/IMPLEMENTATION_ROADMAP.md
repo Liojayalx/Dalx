@@ -12,6 +12,7 @@
 - Services and scheduled tasks, with the essential services locked
 - Drivers: list, problems, backup
 - Repair: DISM checks and repair, TRIM, crash history
+- NEXUS AI: tools with approval, modes, conversations, memory, voice, files, own server
 
 ## Not done
 
@@ -24,4 +25,6 @@
 | Duplicate file finder | Easy to delete the wrong file, needs careful design |
 | Software updates for all apps | The Apps page installs and removes apps, but doesn't update them |
 | Mouse and controller polling rate test | Needs real devices to check |
+| Ultimate Edition with OpenJarvis | See [NEXUS_AI.md](NEXUS_AI.md): size, administrator rights, little gain so far |
+| Wake word, choosing a speaker | A wake word needs a speech model that listens all the time; Windows picks the speaker |
 | Measuring tweaks on real gaming PCs | Needs the hardware |

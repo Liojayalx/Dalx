@@ -1,5 +1,4 @@
-import { ipcMain, app, safeStorage, IpcMainInvokeEvent } from "electron"
-import Store from "electron-store"
+import { ipcMain, app, IpcMainInvokeEvent } from "electron"
 import fs from "fs/promises"
 import fsSync from "fs"
 import path from "path"
@@ -8,9 +7,9 @@ import { exec } from "child_process"
 import { logo } from "./index"
 import { executePowerShell } from "./powershell"
 import { windowsVersion } from "./system"
-import { generalInstructions, type Message, tweakInstructions } from "./gemini"
-import { askTeam, PROVIDERS } from "./team"
-import { assistantFacts } from "./library"
+import { tweakInstructions } from "./instructions"
+import { askTeam } from "./team"
+import { team } from "./ai"
 import si from "systeminformation"
 import log from "electron-log"
 
@@ -277,50 +276,18 @@ export const setupTweaksHandlers = (): void => {
     return runTweakScript(name, tweak.psunapply)
   })
 
-  const store = new Store()
-
-  ipcMain.handle("ai:services", () =>
-    PROVIDERS.map(({ id, name, keys }) => ({ id, name, keys, connected: store.has(`${id}-key`) })),
-  )
-
-  ipcMain.handle("ai:set-key", (_event: IpcMainInvokeEvent, { id, key }): void => {
-    if (!PROVIDERS.some((p) => p.id === id)) throw new Error("Unknown AI service")
-    if (key) store.set(`${id}-key`, safeStorage.encryptString(key).toString("base64"))
-    else store.delete(`${id}-key`)
+  ipcMain.handle("ai:ask", async (event: IpcMainInvokeEvent, { name, messages }) => {
+    const tweak = (await loadTweaks()).find((t) => t.name === name)
+    if (!tweak) throw new Error(`Tweak not found: ${name}`)
+    const members = team()
+    if (!members.length) throw new Error("Connect an AI first.")
+    const rules = tweakInstructions(tweak, windowsVersion())
+    const answer = await askTeam(members, rules, messages, (step) => {
+      if (!event.sender.isDestroyed()) event.sender.send("ai:step", step)
+    })
+    if (!answer.text) throw new Error(answer.failed.map((f) => f.error).join(" "))
+    return answer
   })
-
-  ipcMain.handle(
-    "ai:ask",
-    async (
-      event: IpcMainInvokeEvent,
-      payload: { name?: string; specs?: boolean; messages: Message[] },
-    ) => {
-      let instructions: string
-      if (payload.name) {
-        const tweak = (await loadTweaks()).find((t) => t.name === payload.name)
-        if (!tweak) throw new Error(`Tweak not found: ${payload.name}`)
-        instructions = tweakInstructions(tweak, windowsVersion())
-      } else {
-        const { tweaks, rejected, specs } = await assistantFacts(!!payload.specs)
-        instructions = generalInstructions(windowsVersion(), tweaks, rejected, specs)
-      }
-      const team = PROVIDERS.filter((p) => store.has(`${p.id}-key`)).map(({ id, name, ask }) => ({
-        id,
-        name,
-        ask: async (rules: string, messages: Message[]) => {
-          const saved = Buffer.from(String(store.get(`${id}-key`)), "base64")
-          return ask(safeStorage.decryptString(saved), rules, messages)
-        },
-      }))
-      if (!team.length) throw new Error("Connect an AI first.")
-      const answer = await askTeam(team, instructions, payload.messages, (step) => {
-        if (!event.sender.isDestroyed()) event.sender.send("ai:step", step)
-      })
-      for (const { id, badKey } of answer.failed) if (badKey) store.delete(`${id}-key`)
-      if (!answer.text) throw new Error(answer.failed.map((f) => f.error).join(" "))
-      return answer
-    },
-  )
 
   ipcMain.handle("nvidia-inspector", (_: any, _args: any): Promise<string> => {
     return NvidiaProfileInspector()

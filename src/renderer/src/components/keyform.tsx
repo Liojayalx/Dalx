@@ -76,16 +76,18 @@ export default function KeyForm({
   return (
     <div>
       <p className="text-sm text-sparkle-text-secondary">
-        One key is enough. With more, the AIs answer together: they check each other&apos;s answers
-        and give you one final answer. Keys are stored encrypted on this PC.
+        One key is enough. With more, the AIs can answer together: they check each other&apos;s
+        answers and give you one final answer. Keys are stored encrypted on this PC.
       </p>
       <div className="divide-y divide-sparkle-border my-2">
-        {services.map((s) => (
-          <KeyRow key={s.id} service={s} onSave={onSave} />
-        ))}
+        {services
+          .filter((s) => s.keys)
+          .map((s) => (
+            <KeyRow key={s.id} service={s} onSave={onSave} />
+          ))}
       </div>
       <p className="text-xs text-sparkle-text-secondary">
-        Every connected company gets your questions, and free plans may use them for training.
+        Every AI that answers gets your questions, and free plans may use them for training.
       </p>
     </div>
   )

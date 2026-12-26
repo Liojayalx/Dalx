@@ -45,7 +45,7 @@ interface BackupResult {
   points?: any[]
 }
 
-async function createRestorePoint(name: string): Promise<BackupResult> {
+export async function createRestorePoint(name: string): Promise<BackupResult> {
   // quotes would end the PowerShell string early
   const label = `${name.replace(/["'‘’“”]/g, "")}-${getTimestamp()}`
   // must come first: Windows silently skips a restore point made within 24h of the last one
