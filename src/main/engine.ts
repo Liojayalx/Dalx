@@ -253,32 +253,46 @@ export class Engine {
       sessions.push(session)
       await this.save(sessions)
 
-      for (const change of session.changes) {
-        const wanted = change.ops.map((op, i) => on(op, change.before[i]))
-        try {
-          await this.write(change.ops, wanted)
-          result.done.push(change.title)
-        } catch (error) {
-          result.failed.push({ title: change.title, error: message(error) })
-          await this.write(change.ops, change.before).then(
-            () => (change.undone = true),
-            () => {}, // it stays in the history, so undo can be tried again
-          )
-        }
-      }
+      const errors = await this.write(
+        session.changes.map(({ ops, before }) => ({
+          ops,
+          wanted: ops.map((op, i) => on(op, before[i])),
+        })),
+      )
+      const broken = session.changes.filter((change, i) => {
+        const error = errors[i]
+        if (error) result.failed.push({ title: change.title, error })
+        else result.done.push(change.title)
+        return error
+      })
+      const stuck = await this.write(broken.map(({ ops, before }) => ({ ops, wanted: before })))
+      // one that couldn't be put back stays in the history, so undo can be tried again
+      broken.forEach((change, i) => (change.undone = !stuck[i]))
       session.changes = session.changes.filter((change) => !change.undone)
       await this.save(sessions.filter((s) => s.changes.length))
       return result
     })
   }
 
-  private async write(ops: Op[], wanted: State[]): Promise<void> {
-    const after = await this.sync(ops, wanted)
-    const error = after.find((r) => r.error)?.error
-    if (error) throw new Error(error)
-    if (!after.every((r, i) => matches(r.state, wanted[i]))) {
-      throw new Error("Windows didn't keep the change. A policy or another program may control it.")
+  /** Writes everything in one go, because starting PowerShell is the slow part. Gives each one's error, or null. */
+  private async write(changes: { ops: Op[]; wanted: State[] }[]): Promise<(string | null)[]> {
+    let after: Awaited<ReturnType<Sync>>
+    try {
+      after = await this.sync(
+        changes.flatMap((c) => c.ops),
+        changes.flatMap((c) => c.wanted),
+      )
+    } catch (error) {
+      return changes.map(() => message(error))
     }
+    return changes.map(({ ops, wanted }) => {
+      const mine = after.splice(0, ops.length)
+      const error = mine.find((r) => r.error)?.error
+      if (error) return error
+      return mine.every((r, i) => matches(r.state, wanted[i]))
+        ? null
+        : "Windows didn't keep the change. A policy or another program may control it."
+    })
   }
 
   /** Puts back what was there before. Without a record, it goes back to the Windows default. */
@@ -286,27 +300,27 @@ export class Engine {
     return this.alone(async () => {
       const sessions = await this.history()
       const result: ApplyResult = { done: [], failed: [] }
-      for (const tweak of tweaks) {
-        const changes = sessions
-          .flatMap((s) => s.changes)
-          .filter((c) => c.id === tweak.id && !c.undone)
-        try {
-          if (changes.length) {
-            await this.write(changes[0].ops, changes[0].before)
-          } else {
-            const [now] = await this.read([tweak])
-            await this.write(
-              tweak.ops,
-              tweak.ops.map((op, i) => off(op, now[i])),
-            )
-          }
-          changes.forEach((c) => (c.undone = true))
-          result.done.push(tweak.title)
-        } catch (error) {
-          result.failed.push({ title: tweak.title, error: message(error) })
+      const now = await this.read(tweaks)
+      const changes = tweaks.map((tweak) =>
+        sessions.flatMap((s) => s.changes).filter((c) => c.id === tweak.id && !c.undone),
+      )
+      const errors = await this.write(
+        tweaks.map(({ ops }, i) => {
+          const first = changes[i][0]
+          return first
+            ? { ops: first.ops, wanted: first.before }
+            : { ops, wanted: ops.map((op, j) => off(op, now[i][j])) }
+        }),
+      )
+      tweaks.forEach(({ title }, i) => {
+        const error = errors[i]
+        if (error) result.failed.push({ title, error })
+        else {
+          changes[i].forEach((c) => (c.undone = true))
+          result.done.push(title)
         }
-        await this.save(sessions)
-      }
+      })
+      await this.save(sessions)
       return result
     })
   }
@@ -317,15 +331,16 @@ export class Engine {
       const session = sessions.find((s) => s.id === id)
       if (!session) throw new Error("That change is no longer in the history")
       const result: ApplyResult = { done: [], failed: [] }
-      for (const change of session.changes.filter((c) => !c.undone).reverse()) {
-        try {
-          await this.write(change.ops, change.before)
+      const changes = session.changes.filter((c) => !c.undone).reverse()
+      const errors = await this.write(changes.map(({ ops, before }) => ({ ops, wanted: before })))
+      changes.forEach((change, i) => {
+        const error = errors[i]
+        if (error) result.failed.push({ title: change.title, error })
+        else {
           change.undone = true
           result.done.push(change.title)
-        } catch (error) {
-          result.failed.push({ title: change.title, error: message(error) })
         }
-      }
+      })
       await this.save(sessions)
       return result
     })

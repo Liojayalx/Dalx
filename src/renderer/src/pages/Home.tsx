@@ -18,6 +18,7 @@ import chip from "@/assets/chip.webp"
 import Ring from "@/components/ring"
 import { gigabytes, share, speed, useTelemetry } from "@/lib/telemetry"
 import { invoke } from "@/lib/electron"
+import { useLoad } from "@/components/page"
 import Button from "@/components/ui/button"
 import { useNavigate } from "react-router-dom"
 import useSystemStore from "@/store/systemInfo"
@@ -103,7 +104,7 @@ function Home() {
     }
   })
   const { now: t } = useTelemetry()
-  const [checks, setChecks] = useState<{ id: string; title: string; status: string }[]>([])
+  const checks = useLoad<{ id: string; title: string; status: string }[]>("checkup:run").data ?? []
   const [plan, setPlan] = useState<string | null>(null)
   const [switching, setSwitching] = useState(false)
   const [exploded, setExploded] = useState(true)
@@ -212,12 +213,6 @@ function Home() {
     })
 
     return () => cancelIdleCallback(idleHandle)
-  }, [])
-
-  useEffect(() => {
-    invoke({ channel: "checkup:run" })
-      .then(setChecks)
-      .catch((err) => log.error("PC checkup failed:", err))
   }, [])
 
   const setProfile = async (profile: (typeof profiles)[number]) => {

@@ -26,7 +26,8 @@ export interface LibraryTweak {
   ops: Op[]
   sources: Source[]
   projects: number
-  on: boolean
+  /** null: not known yet */
+  on: boolean | null
 }
 export interface Rejected {
   title: string
@@ -56,13 +57,22 @@ const restartExplorer = (): Promise<unknown> =>
 
 /** The tweaks of the Tweak Center, and a way to turn them on or off. */
 export function useLibrary() {
-  const { data, error, loading, reload } = useLoad<Library>("library:list")
+  // the list itself is instant; only which ones are on has to be asked
+  const list = useLoad<Library>("library:quick")
+  const { data: known, error, reload, show } = useLoad<Library>("library:list")
+  const data = known ?? list.data
   const [busy, setBusy] = useState(false)
   const setNeedsRestart = useRestartStore((state) => state.setNeedsRestart)
   const tweaks = data?.tweaks ?? []
 
   const change = async (ids: string[], on: boolean, label: string): Promise<void> => {
     setBusy(true)
+    if (known) {
+      show({
+        ...known,
+        tweaks: known.tweaks.map((t) => (ids.includes(t.id) ? { ...t, on } : t)),
+      })
+    }
     try {
       const result = on
         ? await invoke({ channel: "library:apply", payload: { ids, label } })
@@ -81,13 +91,13 @@ export function useLibrary() {
           { onClick: restartExplorer },
         )
       }
-      await reload()
     } catch (err) {
       toast.error(reason(err))
     } finally {
       setBusy(false)
+      reload() // in the background, and it corrects whatever didn't work
     }
   }
 
-  return { data, tweaks, error, loading, busy, change }
+  return { data, tweaks, error, busy, change }
 }

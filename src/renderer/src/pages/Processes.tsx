@@ -35,8 +35,11 @@ const formatMemory = (bytes: number) => {
   return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb.toFixed(0)} MB`
 }
 
+// only for this run of the app: yesterday's list would be wrong
+let lastList: AppProcess[] | null = null
+
 function RunningApps() {
-  const [processes, setProcesses] = useState<AppProcess[] | null>(null)
+  const [processes, setProcesses] = useState<AppProcess[] | null>(lastList)
   const [error, setError] = useState(false)
   const [search, setSearch] = useState("")
   const [sortKey, setSortKey] = useState<SortKey>("memory")
@@ -53,6 +56,7 @@ function RunningApps() {
           const list = await invoke({ channel: "processes:list" })
           if (!active) return
           setProcesses(list)
+          lastList = list
           setError(false)
         } catch (err) {
           if (!active) return

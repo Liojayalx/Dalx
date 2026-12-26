@@ -33,12 +33,12 @@ const pick = (ids: unknown): LibraryTweak[] => {
 // the tweaks still work when the hardware can't be read
 const hardware = (): Promise<HardwareInfo | null> => readHardwareInfo().catch(() => null)
 
-const usable = async (info: HardwareInfo | null) => {
-  const tweaks = all.filter((tweak) => fits(tweak, info))
-  const states = await engine.read(tweaks)
-  return tweaks
+const usable = async (info: HardwareInfo | null | Promise<HardwareInfo | null>) => {
+  // both are slow, so they run at the same time
+  const [pc, states] = await Promise.all([info, engine.read(all)])
+  return all
     .map((tweak, i) => ({ ...tweak, on: isOn(tweak, states[i]) }))
-    .filter((tweak): tweak is LibraryTweak & { on: boolean } => tweak.on !== null)
+    .filter((t): t is LibraryTweak & { on: boolean } => t.on !== null && fits(t, pc))
 }
 
 /** What the AI assistant may know. Serial numbers and names of the user aren't in any of it. */
@@ -60,9 +60,13 @@ export async function assistantFacts(withSpecs: boolean) {
 }
 
 ipcMain.handle("library:list", async () => {
-  const info = await hardware()
-  const tweaks = await usable(info)
-  return { tweaks, rejected: data.rejected, profiles: profiles(tweaks, info) }
+  const tweaks = await usable(hardware())
+  return { tweaks, rejected: data.rejected, profiles: profiles(tweaks, await hardware()) }
+})
+// what can be said without asking Windows anything
+ipcMain.handle("library:quick", () => {
+  const tweaks = all.filter((tweak) => fits(tweak, null)).map((tweak) => ({ ...tweak, on: null }))
+  return { tweaks, rejected: data.rejected, profiles: profiles(tweaks, null) }
 })
 ipcMain.handle("library:apply", (_event, { ids, label }) => engine.apply(pick(ids), String(label)))
 ipcMain.handle("library:undo", (_event, ids) => engine.undo(pick(ids)))

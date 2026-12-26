@@ -5,6 +5,7 @@ import log from "electron-log/renderer"
 import Card from "@/components/ui/Card"
 import Toggle from "@/components/ui/Toggle"
 import { invoke } from "@/lib/electron"
+import { lastSeen, remember } from "@/lib/lastseen"
 
 interface StartupApp {
   id: string
@@ -14,13 +15,16 @@ interface StartupApp {
 }
 
 export default function StartupApps() {
-  const [apps, setApps] = useState<StartupApp[] | null>(null)
+  const [apps, setApps] = useState<StartupApp[] | null>(() => lastSeen("startup"))
   const [error, setError] = useState(false)
   const [saving, setSaving] = useState<string | null>(null)
 
   useEffect(() => {
     invoke({ channel: "startup:list" })
-      .then((list: StartupApp[]) => setApps(list.sort((a, b) => a.name.localeCompare(b.name))))
+      .then((list: StartupApp[]) => {
+        setApps(list.sort((a, b) => a.name.localeCompare(b.name)))
+        remember("startup", list)
+      })
       .catch((err) => {
         setError(true)
         log.error("Failed to list startup apps:", err)

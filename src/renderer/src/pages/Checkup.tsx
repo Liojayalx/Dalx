@@ -1,11 +1,9 @@
-import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { AlertTriangle, CheckCircle2, HelpCircle, RefreshCw, XCircle } from "lucide-react"
-import log from "electron-log/renderer"
+import { useLoad } from "@/components/page"
 import RootDiv from "@/components/rootdiv"
 import Button from "@/components/ui/button"
 import Card from "@/components/ui/Card"
-import { invoke } from "@/lib/electron"
 
 interface Check {
   id: string
@@ -30,27 +28,8 @@ const fixes = {
 }
 
 function Checkup() {
-  const [checks, setChecks] = useState<Check[] | null>(null)
-  const [checking, setChecking] = useState(false)
-  const [error, setError] = useState(false)
+  const { data: checks, error, loading: checking, reload: run } = useLoad<Check[]>("checkup:run")
   const navigate = useNavigate()
-
-  const run = async () => {
-    setChecking(true)
-    setError(false)
-    try {
-      setChecks(await invoke({ channel: "checkup:run" }))
-    } catch (err) {
-      setError(true)
-      log.error("PC checkup failed:", err)
-    } finally {
-      setChecking(false)
-    }
-  }
-
-  useEffect(() => {
-    run()
-  }, [])
 
   const problems = checks?.filter((c) => c.status === "bad" || c.status === "warn").length ?? 0
 
@@ -66,7 +45,7 @@ function Checkup() {
           <p role="status" className="text-sm text-sparkle-text-secondary">
             {summary}
           </p>
-          <Button variant="outline" className="gap-2" onClick={run} disabled={checking}>
+          <Button variant="outline" className="gap-2" onClick={() => run()} disabled={checking}>
             <RefreshCw size={16} className={checking ? "animate-spin" : ""} /> Check again
           </Button>
         </div>

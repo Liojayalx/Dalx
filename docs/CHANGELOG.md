@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Pages open right away with what they showed last time and update in the background
+- The Tweak Center list no longer waits for the hardware check
+- Switches move as soon as you click, and profiles are applied in one go
+- The window no longer waits for fonts from the internet
+
 ## 2.27.0 (December 26, 2026)
 
 ### New

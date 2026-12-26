@@ -499,7 +499,15 @@ ipcMain.handle("startup:set", setStartupApp)
 ipcMain.handle("restart", restartSystem)
 ipcMain.handle("open-log-folder", openLogFolder)
 ipcMain.handle("clear-sparkle-cache", clearSparkleCache)
-ipcMain.handle("get-system-info", getSystemInfo)
+// the parts don't change while the app is open, and reading them is slow
+let systemInfo: Promise<SystemInfo> | null = null
+ipcMain.handle("get-system-info", () => {
+  systemInfo ??= getSystemInfo().catch((error) => {
+    systemInfo = null
+    throw error
+  })
+  return systemInfo
+})
 ipcMain.handle("get-user-name", getUserName)
 ipcMain.handle("restart-explorer", restartExplorer)
 ipcMain.handle("check-winget", async () => {

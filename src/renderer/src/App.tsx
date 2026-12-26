@@ -27,6 +27,7 @@ import Optimizer from "./pages/Optimizer"
 import Tools from "./pages/Tools"
 import Telemetry from "./pages/Telemetry"
 import PageHeader from "./components/pageheader"
+import { load } from "./components/page"
 import FirstTime from "./components/firsttime"
 import UpdateManager from "./components/updatemanager"
 
@@ -82,6 +83,12 @@ function App() {
       window.removeEventListener("storage", handleStorageChange)
     }
   }, [theme])
+
+  // gets the slow answers ready once the first page has settled
+  useEffect(() => {
+    const timer = setTimeout(() => load("library:list").catch(() => {}), 3000)
+    return () => clearTimeout(timer)
+  }, [])
 
   const toggleSidebar = () => {
     const newCollapsed = !sidebarCollapsed

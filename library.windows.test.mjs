@@ -22,6 +22,22 @@ if (process.platform !== "win32" || !process.env.CI) {
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), "nexus-x-"))
 const engine = new Engine(path.join(folder, "history.json"))
 
+test("how long the slow answers take", async () => {
+  for (const [name, read] of Object.entries({
+    "PowerShell alone": () => runCommand("1"),
+    "all tweaks": () => engine.read(data.tweaks),
+    hardware: () => readHardwareInfo(true),
+    services: tools.listServices,
+    tasks: tools.listTasks,
+    drivers: tools.listDrivers,
+    crashes: tools.listCrashes,
+  })) {
+    const start = performance.now()
+    await read()
+    console.log(`time: ${name} ${Math.round(performance.now() - start)} ms`)
+  }
+})
+
 test("every library tweak turns on, is seen as on, and goes back exactly", async () => {
   const before = await engine.read(data.tweaks)
   const off = data.tweaks.filter((t, i) => isOn(t, before[i]) === false)

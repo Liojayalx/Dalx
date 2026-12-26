@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { invoke } from "@/lib/electron"
+import { lastSeen, remember } from "@/lib/lastseen"
 import RootDiv from "@/components/rootdiv"
 import Button from "@/components/ui/button"
 import Modal from "@/components/ui/modal"
@@ -89,7 +90,7 @@ const dnsProviders = [
 export default function DNSPage() {
   const [selectedProvider, setSelectedProvider] = useState<DNSProvider | null>(null)
   const [currentDNS, setCurrentDNS] = useState<Array<{ adapter: string; servers: string }> | null>(
-    null,
+    () => lastSeen("dns"),
   )
   const [loading, setLoading] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
@@ -108,6 +109,7 @@ export default function DNSPage() {
 
       if (result.success) {
         setCurrentDNS(result.data)
+        remember("dns", result.data)
       }
     } catch (error) {
       console.error("Error getting current DNS:", error)

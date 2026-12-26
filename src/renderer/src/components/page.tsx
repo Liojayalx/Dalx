@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import log from "electron-log/renderer"
 import { toast } from "react-toastify"
 import RootDiv from "@/components/rootdiv"
 import Card from "@/components/ui/Card"
 import { invoke } from "@/lib/electron"
+import { lastSeen, remember } from "@/lib/lastseen"
 
 /** Electron puts its own words in front of errors from the main process. */
 export const reason = (error: any): string =>
@@ -12,35 +13,52 @@ export const reason = (error: any): string =>
     "",
   )
 
-/** Loads something from the main process, and again with reload(). */
+/** Asks the main process, and keeps the answer for the next time a page opens. */
+export async function load(channel: string, payload?: any): Promise<any> {
+  const value = await invoke({ channel, payload })
+  remember(channel, value)
+  return value
+}
+
+/** Shows what was there last time, loads it fresh, and again with reload(). */
 export function useLoad<T>(channel: string): {
   data: T | null
   error: string | null
   loading: boolean
   reload: (payload?: any) => Promise<void>
+  /** shows a value right away; answers still on their way are ignored */
+  show: (value: T) => void
 } {
-  const [data, setData] = useState<T | null>(null)
+  const [data, setData] = useState<T | null>(() => lastSeen<T>(channel))
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const latest = useRef(0)
   const reload = useCallback(
     async (payload?: any) => {
+      const request = ++latest.current
       setLoading(true)
       try {
-        setData(await invoke({ channel, payload }))
+        const value = await load(channel, payload)
+        if (request !== latest.current) return
+        setData(value)
         setError(null)
       } catch (err) {
         log.error(`${channel} failed:`, err)
-        setError(reason(err))
+        if (request === latest.current) setError(reason(err))
       } finally {
-        setLoading(false)
+        if (request === latest.current) setLoading(false)
       }
     },
     [channel],
   )
+  const show = useCallback((value: T) => {
+    latest.current++
+    setData(value)
+  }, [])
   useEffect(() => {
     reload()
   }, [reload])
-  return { data, error, loading, reload }
+  return { data, error, loading, reload, show }
 }
 
 /** Says what happened after changing settings. */

@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 import { useState, useEffect } from "react"
 import { invoke } from "@/lib/electron"
+import { lastSeen, remember } from "@/lib/lastseen"
 import { toast } from "react-toastify"
 import log from "electron-log/renderer"
 import { Dropdown } from "@/components/ui/dropdown"
@@ -265,8 +266,14 @@ Write-Output "Network stack reset. Restart your PC to apply changes."
 ]
 
 function Utilities() {
-  const [dropdownValues, setDropdownValues] = useState<Record<string, string>>({})
-  const [toggleStates, setToggleStates] = useState<Record<string, boolean>>({})
+  const [dropdownValues, setDropdownValues] = useState<Record<string, string>>(
+    () => lastSeen("utility-choices") ?? {},
+  )
+  const [toggleStates, setToggleStates] = useState<Record<string, boolean>>(
+    () => lastSeen("utility-switches") ?? {},
+  )
+  useEffect(() => remember("utility-choices", dropdownValues), [dropdownValues])
+  useEffect(() => remember("utility-switches", toggleStates), [toggleStates])
   const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({})
   const [modalOpen, setModalOpen] = useState(false)
 
@@ -498,7 +505,7 @@ function Utilities() {
                 </div>
                 <div className="flex justify-end ml-auto">
                   {util.type === "toggle" &&
-                    (loadingStates[util.name] ? (
+                    (loadingStates[util.name] && !(util.name in toggleStates) ? (
                       <div className="w-6 h-6 border-2 border-sparkle-border-secondary border-t-sparkle-primary rounded-full animate-spin" />
                     ) : (
                       <Toggle
@@ -510,7 +517,7 @@ function Utilities() {
                     <Button onClick={() => handleButtonClick(util)}>{util.buttonText}</Button>
                   )}
                   {util.type === "dropdown" &&
-                    (loadingStates[util.name] ? (
+                    (loadingStates[util.name] && !(util.name in dropdownValues) ? (
                       <div className="w-6 h-6 border-2 border-sparkle-border-secondary border-t-sparkle-primary rounded-full animate-spin" />
                     ) : (
                       <Dropdown

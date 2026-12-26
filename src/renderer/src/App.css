@@ -1,7 +1,23 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira:ital,wght@0,500;0,600;0,700;1,800&display=swap")
-layer(base);
-
 @import "tailwindcss";
+
+/* kept in the app, so the window never waits for the internet to show up */
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  src: url("./assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Saira";
+  font-weight: 100 900;
+  src: url("./assets/fonts/saira-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Saira";
+  font-weight: 100 900;
+  font-style: italic;
+  src: url("./assets/fonts/saira-latin-wght-italic.woff2") format("woff2");
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {

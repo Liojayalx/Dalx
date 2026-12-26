@@ -53,7 +53,7 @@ function Sources({ sources, projects }: { sources: Source[]; projects: number })
 const OFF_LIMITS = "Not worth it"
 
 function Library() {
-  const { data, tweaks, error, loading, busy, change } = useLibrary()
+  const { data, tweaks, error, busy, change } = useLibrary()
   const [tab, setTab] = useState("All")
   const [search, setSearch] = useState("")
   const [open, setOpen] = useState<string | null>(useLocation().state?.open ?? null)
@@ -91,10 +91,13 @@ function Library() {
   )
   const rejected = (data?.rejected ?? []).filter((r) => found(r.title + r.why))
 
-  let about = "Reading your settings..."
+  const checking = !tweaks.length || tweaks.some((t) => t.on === null)
+  let about = "Loading..."
   if (error) about = `That didn't work: ${error}`
   else if (data) {
-    about = `${tweaks.length} tweaks for this PC, ${tweaks.filter((t) => t.on).length} on.`
+    about = checking
+      ? `${tweaks.length} tweaks for this PC. Checking which ones are on...`
+      : `${tweaks.length} tweaks for this PC, ${tweaks.filter((t) => t.on).length} on.`
   }
 
   return (
@@ -102,7 +105,7 @@ function Library() {
       about={about}
       actions={
         <>
-          <Button variant="secondary" className="gap-2" onClick={exportFile} disabled={!data}>
+          <Button variant="secondary" className="gap-2" onClick={exportFile} disabled={checking}>
             <Download size={16} /> Export
           </Button>
           <label className="metal-button inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg border border-sparkle-secondary text-sparkle-text cursor-pointer focus-within:border-sparkle-primary">
@@ -153,8 +156,8 @@ function Library() {
                 {t.risk === "medium" && <Tag tone="warn">Read first</Tag>}
                 <Tag tone={verdicts[t.verdict].tone}>{verdicts[t.verdict].label}</Tag>
                 <Toggle
-                  checked={t.on}
-                  disabled={busy || loading}
+                  checked={!!t.on}
+                  disabled={busy || t.on === null}
                   onChange={(on) => change([t.id], on, t.title)}
                   aria-label={t.title}
                 />

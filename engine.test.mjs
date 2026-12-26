@@ -56,6 +56,26 @@ test("a change Windows doesn't keep is rolled back, and the others still work", 
   )
 })
 
+test("a profile is written in one go, and a crash of that puts everything back", async () => {
+  let writes = 0
+  const off = { available: true, exists: false, keyExists: false }
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "engine-")), "history.json")
+  const engine = new Engine(file, async (ops, states) => {
+    if (states?.length && ++writes === 1) throw new Error("PowerShell stopped")
+    return ops.map((_, i) => ({ state: states?.[i] ?? off }))
+  })
+  const both = [tweak("a", op("a", 1)), tweak("b", op("b", 1))]
+  const crashed = await engine.apply(both, "profile")
+  assert.deepEqual(
+    crashed.failed.map((f) => f.error),
+    ["PowerShell stopped", "PowerShell stopped"],
+  )
+  assert.deepEqual(await engine.history(), [])
+  assert.equal(writes, 2) // the try, then putting both back
+  assert.deepEqual((await engine.apply(both, "profile")).done, ["a", "b"])
+  assert.equal(writes, 3)
+})
+
 test("a whole session can be undone", async () => {
   const { world, engine } = setup()
   await engine.apply([tweak("a", op("a", 1)), tweak("b", op("b", 1))], "profile")

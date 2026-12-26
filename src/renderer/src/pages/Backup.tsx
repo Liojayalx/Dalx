@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { RefreshCw, PlusCircle, Shield, RotateCcw, Loader2, Search } from "lucide-react"
 import RootDiv from "@/components/rootdiv"
 import { invoke } from "@/lib/electron"
+import { lastSeen, remember } from "@/lib/lastseen"
 import Button from "@/components/ui/button"
 import Modal from "@/components/ui/modal"
 import { toast } from "react-toastify"
@@ -10,7 +11,9 @@ import log from "electron-log/renderer"
 import { LargeInput } from "@/components/ui/input"
 
 export default function RestorePointManager() {
-  const [restorePoints, setRestorePoints] = useState<RestorePointList>([])
+  const [restorePoints, setRestorePoints] = useState<RestorePointList>(
+    () => lastSeen("restore-points") ?? [],
+  )
   const [loading, setLoading] = useState(true)
   const [processing, setProcessing] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
@@ -51,6 +54,7 @@ export default function RestorePointManager() {
           return parse(b.CreationTime) - parse(a.CreationTime)
         })
         setRestorePoints(sorted)
+        remember("restore-points", sorted)
       } else {
         toast.error("Failed to load restore points. Please check logs")
         log.error("Failed to load restore points:", response)
@@ -190,7 +194,7 @@ export default function RestorePointManager() {
             </div>
           </div>
 
-          {loading ? (
+          {loading && !restorePoints.length ? (
             <div className="flex items-center justify-center h-96">
               <Loader2 size={32} className="text-sparkle-primary animate-spin" />
             </div>

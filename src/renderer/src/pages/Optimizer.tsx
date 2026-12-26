@@ -8,7 +8,7 @@ import Card from "@/components/ui/Card"
 import { type Profile, useLibrary } from "@/lib/library"
 
 function Optimizer() {
-  const { data, tweaks, error, loading, busy, change } = useLibrary()
+  const { data, tweaks, error, busy, change } = useLibrary()
   const imported: Profile | null = useLocation().state?.tweaks ? useLocation().state : null
   const profiles = [...(imported ? [imported] : []), ...(data?.profiles ?? [])]
   const [chosen, setChosen] = useState<string | null>(null)
@@ -18,15 +18,14 @@ function Optimizer() {
   const profile = profiles.find((p) => p.name === chosen) ?? profiles[0]
   const all = tweaks.filter((t) => profile?.tweaks.includes(t.id))
   const todo = all.filter((t) => !t.on)
+  const checking = all.some((t) => t.on === null)
   const selected = todo.filter((t) => !skipped.includes(t.id))
 
   if (!data) {
-    return (
-      <Page about={error ? `That didn't work: ${error}` : "Reading your settings..."}>{null}</Page>
-    )
+    return <Page about={error ? `That didn't work: ${error}` : "Loading..."}>{null}</Page>
   }
   return (
-    <Page>
+    <Page about={error && `That didn't work: ${error}`}>
       <Tabs
         tabs={profiles.map((p) => p.name)}
         active={profile.name}
@@ -36,10 +35,14 @@ function Optimizer() {
         }}
       />
       <Card className="p-6 flex flex-wrap items-center gap-8">
-        <Ring value={all.length - todo.length} of={all.length} label="settings already on" />
+        <Ring
+          value={all.length - todo.length}
+          of={all.length}
+          label={checking ? "checking..." : "settings already on"}
+        />
         <div className="flex-1 min-w-60">
           <h2 className="font-display text-2xl font-bold">
-            {todo.length ? `${profile.name} profile` : `${profile.name} is all set`}
+            {checking || todo.length ? `${profile.name} profile` : `${profile.name} is all set`}
           </h2>
           <p className="text-sm text-sparkle-text-secondary mt-1 max-w-prose">{profile.about}</p>
           <p className="text-sm text-sparkle-text-secondary mt-3">
@@ -51,7 +54,7 @@ function Optimizer() {
           <Button
             size="lg"
             className="gap-2 justify-center"
-            disabled={!selected.length || busy || loading}
+            disabled={!selected.length || busy || checking}
             onClick={() =>
               change(
                 selected.map((t) => t.id),

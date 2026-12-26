@@ -1,12 +1,14 @@
+import os from "os"
 import type { LibraryTweak } from "./engine.ts"
 import type { HardwareInfo } from "./hardware.ts"
 
-/** Can this tweak help on this PC? Without hardware info, only the Windows version is unknown. */
+/** Can this tweak help on this PC? Without hardware info, only the Windows version is known. */
 export function fits(tweak: LibraryTweak, info: HardwareInfo | null): boolean {
-  if (!info) return !tweak.win && !tweak.minBuild && !tweak.needs
-  if (tweak.win === 11 && info.build < 22000) return false
-  if (tweak.win === 10 && info.build >= 22000) return false
-  if (tweak.minBuild && info.build < tweak.minBuild) return false
+  const build = info?.build || Number(os.release().split(".")[2])
+  if (tweak.win === 11 && build < 22000) return false
+  if (tweak.win === 10 && build >= 22000) return false
+  if (tweak.minBuild && build < tweak.minBuild) return false
+  if (!info) return !tweak.needs
   if (tweak.needs === "laptop") return info.laptop
   if (tweak.needs === "desktop") return !info.laptop
   if (tweak.needs === "hdd") return info.systemDiskType === "HDD"
