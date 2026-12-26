@@ -42,8 +42,8 @@ $nvidia = Read-Safe { @((nvidia-smi --query-gpu=temperature.gpu,fan.speed --form
 ConvertTo-Json -Compress @{
   gpuLoad = $gpu
   gpuMemoryUsed = $vram
-  gpuTemperature = $nvidia[0] -as [int]
-  gpuFan = $nvidia[1] -as [int]
+  gpuTemperature = $(if ($nvidia) { $nvidia[0] -as [int] })
+  gpuFan = $(if ($nvidia) { $nvidia[1] -as [int] })
   cpuMhz = $(if ($cpu.ProcessorFrequency) { [int]($cpu.ProcessorFrequency * $cpu.PercentProcessorPerformance / 100) })
   download = $net.BytesReceivedPersec
   upload = $net.BytesSentPersec

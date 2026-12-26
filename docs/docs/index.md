@@ -63,7 +63,7 @@ It helps you:
 
 === "Website (Recommended)"
 
-    1. Visit [getsparkle.net](https://github.com/Liojayalx/Dalx/releases/latest)
+    1. Visit [the latest release](https://github.com/Liojayalx/Dalx/releases/latest)
     2. Choose **Portable** or **Installer**
     3. Run NEXUS X
     4. Apply Tweaks
@@ -71,7 +71,7 @@ It helps you:
 === "GitHub Releases"
 
     1. Download from [GitHub Releases](https://github.com/Liojayalx/Dalx/releases)
-    2. Extract and run `sparkle-{version}-setup.exe`
+    2. Extract and run `nexus-x-{version}-setup.exe`
     3. Apply Tweaks
 
 !!! tip
