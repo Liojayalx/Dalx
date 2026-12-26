@@ -8,7 +8,7 @@ import { execFileSync, spawn } from "node:child_process"
 import { once } from "node:events"
 import { runCheckup } from "./src/main/checkup.ts"
 import { endProcess, listProcesses, runCommand } from "./src/main/processes.ts"
-import { readHardware } from "./src/main/telemetry.ts"
+import { GPU_SENSORS, readHardware } from "./src/main/telemetry.ts"
 import { listStartupApps, setStartupApp } from "./src/main/startup.ts"
 
 if (process.platform !== "win32" || !process.env.CI) {
@@ -241,4 +241,12 @@ test("the dashboard reads this PC", async () => {
   }
   assert.ok(hardware.cpuMhz > 500 && hardware.cpuMhz < 10000)
   assert.ok(hardware.download >= 0 && hardware.upload >= 0)
+})
+
+test("Windows accepts the graphics temperature request", async () => {
+  const lines = (await runCommand(GPU_SENSORS + "\n[GpuSensors]::Read()")).trim().split(/\r?\n/)
+  console.log("graphics sensors (status, temperature, fan):", lines)
+  assert.match(lines[0], /^-?\d+ \d+ \d+$/)
+  // these mean the request itself was wrong: invalid parameter, buffer too small, access violation
+  for (const line of lines) assert.doesNotMatch(line, /^-(1073741811|1073741789|1073741819) /)
 })

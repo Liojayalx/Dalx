@@ -442,7 +442,7 @@ function Home() {
               {t?.gpuTemperature != null && (
                 <Line label="Temperature" value={`${t.gpuTemperature}°C`} />
               )}
-              {t?.gpuFan != null && <Line label="Fan" value={`${t.gpuFan}%`} />}
+              {t?.gpuFanRpm != null && <Line label="Fan" value={`${t.gpuFanRpm} RPM`} />}
             </Panel>
             <Panel title="04 / Storage">
               <p className="text-3xl font-bold text-sparkle-primary tabular-nums mt-2">
