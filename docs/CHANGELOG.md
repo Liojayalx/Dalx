@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.27.1 (December 26, 2026)
 
 - Pages open right away with what they showed last time and update in the background
 - The Tweak Center list no longer waits for the hardware check
