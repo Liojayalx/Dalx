@@ -1,49 +1,92 @@
 import { useState } from "react"
+import { Check } from "lucide-react"
 import Button from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import type { Service } from "@/lib/usechat"
 
-export default function KeyForm({
+function KeyRow({
+  service,
   onSave,
-  children,
 }: {
-  onSave: (key: string) => void
-  children?: React.ReactNode
+  service: Service
+  onSave: (id: string, key: string) => Promise<void>
 }): React.ReactElement {
   const [key, setKey] = useState("")
   return (
     <form
-      className="space-y-3"
+      className="flex flex-wrap items-center gap-3 py-3"
       onSubmit={(e) => {
         e.preventDefault()
-        if (key.trim()) onSave(key.trim())
+        if (key.trim()) onSave(service.id, key.trim())
         setKey("")
       }}
     >
-      <p className="text-sm text-sparkle-text-secondary">
-        You need your own Gemini API key, which is free to create. Sign in to{" "}
+      <span className="w-32">
+        <span className="block text-sm font-medium text-sparkle-text">{service.name}</span>
         <a
-          href="https://aistudio.google.com/apikey"
+          href={service.keys}
           target="_blank"
           rel="noreferrer"
-          className="text-sparkle-primary underline"
+          className="text-xs text-sparkle-primary underline"
         >
-          Google AI Studio
+          Get a free key
         </a>
-        , create a key and paste it here. It&apos;s stored encrypted on this PC.
-      </p>
-      <Input
-        type="password"
-        aria-label="Gemini API key"
-        placeholder="Paste your API key"
-        value={key}
-        onChange={(e) => setKey(e.target.value)}
-      />
-      <div className="flex justify-end gap-3">
-        {children}
-        <Button type="submit" disabled={!key.trim()}>
-          Save key
-        </Button>
-      </div>
+      </span>
+      {service.connected ? (
+        <>
+          <span className="flex-1 flex items-center gap-2 text-sm text-green-500">
+            <Check size={16} /> Connected
+          </span>
+          <Button
+            type="button"
+            variant="secondary"
+            aria-label={`Remove the ${service.name} key`}
+            onClick={() => onSave(service.id, "")}
+          >
+            Remove
+          </Button>
+        </>
+      ) : (
+        <>
+          <div className="flex-1 min-w-40">
+            <Input
+              type="password"
+              aria-label={`${service.name} API key`}
+              placeholder="Paste your API key"
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+            />
+          </div>
+          <Button type="submit" aria-label={`Save the ${service.name} key`} disabled={!key.trim()}>
+            Save
+          </Button>
+        </>
+      )}
     </form>
+  )
+}
+
+export default function KeyForm({
+  services,
+  onSave,
+}: {
+  services: Service[]
+  onSave: (id: string, key: string) => Promise<void>
+}): React.ReactElement {
+  return (
+    <div>
+      <p className="text-sm text-sparkle-text-secondary">
+        One key is enough. With more, the AIs answer together: they check each other&apos;s answers
+        and give you one final answer. Keys are stored encrypted on this PC.
+      </p>
+      <div className="divide-y divide-sparkle-border my-2">
+        {services.map((s) => (
+          <KeyRow key={s.id} service={s} onSave={onSave} />
+        ))}
+      </div>
+      <p className="text-xs text-sparkle-text-secondary">
+        Every connected company gets your questions, and free plans may use them for training.
+      </p>
+    </div>
   )
 }

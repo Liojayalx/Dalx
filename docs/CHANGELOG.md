@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The AI Assistant can use several free AIs at once: Google Gemini, NVIDIA, OpenRouter, Mistral and Groq. They answer
+  together, check each other's answers, and give one final answer
+
 ## 2.27.1 (December 26, 2026)
 
 - Pages open right away with what they showed last time and update in the background

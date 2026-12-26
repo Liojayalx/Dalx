@@ -38,7 +38,7 @@ export const sections: Section[] = [
       {
         path: "/ai",
         title: "AI Assistant",
-        about: "Ask about Windows, games and tweaks. Google Gemini answers.",
+        about: "Ask about Windows, games and tweaks. Several AIs can answer together.",
       },
     ],
   },

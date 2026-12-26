@@ -3,6 +3,7 @@ import { BookOpen, Gamepad2, Send, SlidersHorizontal, Sparkles, Zap } from "luci
 import { useNavigate } from "react-router-dom"
 import { useLoad } from "@/components/page"
 import KeyForm from "@/components/keyform"
+import TeamNotes from "@/components/teamnotes"
 import RootDiv from "@/components/rootdiv"
 import Button from "@/components/ui/button"
 import Card from "@/components/ui/Card"
@@ -32,7 +33,9 @@ const starters = [
 function Ai() {
   const [shareSpecs, setShareSpecs] = useState(localStorage.getItem("ai-specs") === "true")
   const chat = useChat({ specs: shareSpecs })
-  const { hasKey, messages, waiting, error, question } = chat
+  const { services, hasKey, messages, waiting, error, question } = chat
+  const [showKeys, setShowKeys] = useState(false)
+  const connected = services.filter((s) => s.connected).map((s) => s.name)
   const library = useLoad<{ tweaks: LibraryTweak[] }>("library:list")
   const navigate = useNavigate()
   const end = useRef<HTMLDivElement>(null)
@@ -49,7 +52,7 @@ function Ai() {
     <RootDiv>
       {/* keeps the key and the chat out of analytics and session replays */}
       <div className="ph-no-capture sentry-block h-full flex flex-col gap-3 max-w-4xl mx-auto">
-        {hasKey && (
+        {hasKey && !showKeys && (
           <div aria-live="polite" className="flex-1 min-h-0 overflow-y-auto space-y-4 text-sm pr-1">
             {!messages.length && (
               <div className="min-h-full grid content-center gap-8 text-center">
@@ -96,6 +99,7 @@ function Ai() {
                     <p className="whitespace-pre-wrap break-words select-text leading-relaxed">
                       {m.text}
                     </p>
+                    <TeamNotes {...m} />
                     {mentioned(m.text).length > 0 && (
                       <div className="flex flex-wrap gap-2 mt-3">
                         {mentioned(m.text).map((t) => (
@@ -114,14 +118,19 @@ function Ai() {
                 </div>
               ),
             )}
-            {waiting && <p className="text-sparkle-text-secondary pl-12">Thinking...</p>}
+            {waiting && <p className="text-sparkle-text-secondary pl-12">{waiting}</p>}
             {messages.length > 0 && <div ref={end} />}
           </div>
         )}
-        {hasKey === false && (
+        {(hasKey === false || showKeys) && (
           <Card className="p-6 max-w-xl w-full m-auto">
-            <h2 className="font-display text-xl font-bold mb-2">Connect Gemini</h2>
-            <KeyForm onSave={chat.saveKey} />
+            <h2 className="font-display text-xl font-bold mb-2">Connect your AIs</h2>
+            <KeyForm services={services} onSave={chat.saveKey} />
+            {hasKey && (
+              <Button className="mt-4 ml-auto" onClick={() => setShowKeys(false)}>
+                Done
+              </Button>
+            )}
           </Card>
         )}
         {error && (
@@ -129,7 +138,7 @@ function Ai() {
             {error}
           </p>
         )}
-        {hasKey && (
+        {hasKey && !showKeys && (
           <>
             <form
               className="flex items-center gap-2 p-2 pl-4 rounded-xl bg-sparkle-card border border-sparkle-border-secondary focus-within:border-sparkle-primary transition-colors"
@@ -146,7 +155,7 @@ function Ai() {
                 onChange={(e) => chat.setQuestion(e.target.value)}
                 className="flex-1 bg-transparent text-sm focus:outline-hidden placeholder:text-sparkle-text-secondary"
               />
-              <Button type="submit" aria-label="Send" disabled={!question.trim() || waiting}>
+              <Button type="submit" aria-label="Send" disabled={!question.trim() || !!waiting}>
                 <Send size={17} />
               </Button>
             </form>
@@ -163,21 +172,22 @@ function Ai() {
                 Send my PC&apos;s specs
               </span>
               <span className="flex-1 min-w-52">
-                Questions go to Google, so leave out personal information. AI can be wrong.
+                Questions go to {connected.join(", ")}, so leave out personal information. AI can be
+                wrong.
               </span>
               <button
                 className="cursor-pointer hover:text-sparkle-text disabled:opacity-40"
-                disabled={!messages.length || waiting}
+                disabled={!messages.length || !!waiting}
                 onClick={() => chat.setMessages([])}
               >
                 New chat
               </button>
               <button
                 className="cursor-pointer hover:text-sparkle-text"
-                disabled={waiting}
-                onClick={() => chat.saveKey("")}
+                disabled={!!waiting}
+                onClick={() => setShowKeys(true)}
               >
-                Remove API key
+                AI keys ({connected.length} of {services.length})
               </button>
             </div>
           </>

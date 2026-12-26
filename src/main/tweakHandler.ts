@@ -8,13 +8,8 @@ import { exec } from "child_process"
 import { logo } from "./index"
 import { executePowerShell } from "./powershell"
 import { windowsVersion } from "./system"
-import {
-  askGemini,
-  generalInstructions,
-  InvalidKeyError,
-  type Message,
-  tweakInstructions,
-} from "./gemini"
+import { generalInstructions, type Message, tweakInstructions } from "./gemini"
+import { askTeam, PROVIDERS } from "./team"
 import { assistantFacts } from "./library"
 import si from "systeminformation"
 import log from "electron-log"
@@ -284,17 +279,20 @@ export const setupTweaksHandlers = (): void => {
 
   const store = new Store()
 
-  ipcMain.handle("ai:has-key", () => store.has("gemini-key"))
+  ipcMain.handle("ai:services", () =>
+    PROVIDERS.map(({ id, name, keys }) => ({ id, name, keys, connected: store.has(`${id}-key`) })),
+  )
 
-  ipcMain.handle("ai:set-key", (_event: IpcMainInvokeEvent, key: string): void => {
-    if (key) store.set("gemini-key", safeStorage.encryptString(key).toString("base64"))
-    else store.delete("gemini-key")
+  ipcMain.handle("ai:set-key", (_event: IpcMainInvokeEvent, { id, key }): void => {
+    if (!PROVIDERS.some((p) => p.id === id)) throw new Error("Unknown AI service")
+    if (key) store.set(`${id}-key`, safeStorage.encryptString(key).toString("base64"))
+    else store.delete(`${id}-key`)
   })
 
   ipcMain.handle(
     "ai:ask",
     async (
-      _event: IpcMainInvokeEvent,
+      event: IpcMainInvokeEvent,
       payload: { name?: string; specs?: boolean; messages: Message[] },
     ) => {
       let instructions: string
@@ -306,13 +304,21 @@ export const setupTweaksHandlers = (): void => {
         const { tweaks, rejected, specs } = await assistantFacts(!!payload.specs)
         instructions = generalInstructions(windowsVersion(), tweaks, rejected, specs)
       }
-      const key = safeStorage.decryptString(Buffer.from(String(store.get("gemini-key")), "base64"))
-      try {
-        return await askGemini(key, instructions, payload.messages)
-      } catch (error) {
-        if (error instanceof InvalidKeyError) store.delete("gemini-key")
-        throw error
-      }
+      const team = PROVIDERS.filter((p) => store.has(`${p.id}-key`)).map(({ id, name, ask }) => ({
+        id,
+        name,
+        ask: async (rules: string, messages: Message[]) => {
+          const saved = Buffer.from(String(store.get(`${id}-key`)), "base64")
+          return ask(safeStorage.decryptString(saved), rules, messages)
+        },
+      }))
+      if (!team.length) throw new Error("Connect an AI first.")
+      const answer = await askTeam(team, instructions, payload.messages, (step) => {
+        if (!event.sender.isDestroyed()) event.sender.send("ai:step", step)
+      })
+      for (const { id, badKey } of answer.failed) if (badKey) store.delete(`${id}-key`)
+      if (!answer.text) throw new Error(answer.failed.map((f) => f.error).join(" "))
+      return answer
     },
   )
 

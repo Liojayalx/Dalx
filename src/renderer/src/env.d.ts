@@ -6,7 +6,7 @@ interface Window {
     toggleMaximize: () => void
     close: () => void
     invoke: (channel: string, data?: any) => Promise<any>
-    ipcRenderer: import("electron").IpcRenderer
+    ipcRenderer: import("@electron-toolkit/preload").ElectronAPI["ipcRenderer"]
   }
   api: any
 }
