@@ -5,5 +5,6 @@
   "restart": true,
   "updatedversion": "2.9.0",
   "description": "Changes various Windows settings to improve network latency and speeds.",
-  "deepDescription": "Applies netsh TCP settings: disables window scaling heuristics and timestamps, and enables receive side scaling, ECN and TCP Fast Open. The effect depends on your network, so test with and without it."
+  "deepDescription": "Applies netsh TCP settings: disables window scaling heuristics and timestamps, and enables receive side scaling, ECN and TCP Fast Open. The effect depends on your network, so test with and without it.",
+  "warning": "It hasn't been shown to lower ping. Use the Network page to find what causes lag."
 }

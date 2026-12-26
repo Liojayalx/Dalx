@@ -1,5 +1,8 @@
 # Disable Defender RTP
 
+!!! warning "No longer offered"
+    NEXUS X doesn't turn off Windows protection anymore. If this is on from an older version, you can still turn it off again.
+
 ## Overview
 - **ID/URL**: `disable-defender-rtp`
 - **Description**: Disables Defender Real-time Protection

@@ -235,6 +235,7 @@ function Tweaks() {
 
   const filteredTweaks: any = useMemo(() => {
     return tweaks.filter((tweak) => {
+      if (tweak.retired && !toggleStates[tweak.name]) return false
       const matchesSearch =
         tweak.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         tweak.description.toLowerCase().includes(searchTerm.toLowerCase())
@@ -246,7 +247,7 @@ function Tweaks() {
 
       return matchesSearch && matchesCategory
     })
-  }, [tweaks, searchTerm, activeCategory])
+  }, [tweaks, toggleStates, searchTerm, activeCategory])
 
   // sort this so recommended tweaks are at the top
   const sortedTweaks = useMemo(() => {

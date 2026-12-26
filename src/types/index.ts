@@ -40,6 +40,8 @@ export interface Tweak {
   reversible?: boolean
   warning?: string
   quick?: boolean
+  /** Lowers security: can be turned off again, but no longer on. */
+  retired?: boolean
   recommended?: boolean
   addedversion?: string
   updatedversion?: string

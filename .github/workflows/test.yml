@@ -43,6 +43,28 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run test:windows
 
+  library:
+    strategy:
+      fail-fast: false
+      matrix:
+        # 2022 is close to Windows 10, 2025 is close to Windows 11
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # the engine only uses Node itself, so nothing has to be installed
+      - name: Turn every library tweak on and off, and run the tools
+        run: npm run test:library
+
   app:
     strategy:
       fail-fast: false

@@ -15,8 +15,9 @@
     "build:vite": "electron-vite build",
     "postinstall": "electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
-    "test": "node --test tweaks.test.mjs gemini.test.mjs bigfiles.test.mjs checkup.test.mjs processes.test.mjs startup.test.mjs telemetry.test.mjs",
+    "test": "node --test engine.test.mjs tools.test.mjs tweaks.test.mjs gemini.test.mjs bigfiles.test.mjs checkup.test.mjs processes.test.mjs startup.test.mjs telemetry.test.mjs",
     "test:windows": "node --test windows.test.mjs",
+    "test:library": "node --test library.windows.test.mjs",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "npm run typecheck:node && npm run typecheck:web"
@@ -79,7 +80,8 @@
         "filter": [
           "*.exe",
           "*.nip",
-          "*.pow"
+          "*.pow",
+          "*.txt"
         ]
       },
       {

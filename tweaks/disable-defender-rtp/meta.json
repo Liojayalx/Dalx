@@ -4,5 +4,6 @@
   "category": ["Performance", "General"],
   "description": "Disables Defender Real-time Protection",
   "deepDescription": "Sets the Defender policy DisableRealtimeMonitoring to true, instructing Windows Security to stop actively scanning files and processes in real time. For better performance",
-  "warning": "Leaves your PC without active malware protection. Needs Tamper Protection off; Windows may turn it back on"
+  "warning": "Leaves your PC without active malware protection. Needs Tamper Protection off; Windows may turn it back on",
+  "retired": true
 }

@@ -14,6 +14,14 @@ import Checkup from "./pages/Checkup"
 import Processes from "./pages/Processes"
 import Settings from "./pages/Settings"
 import Backup from "./pages/Backup"
+import Library from "./pages/Library"
+import Games from "./pages/Games"
+import Network from "./pages/Network"
+import Hardware from "./pages/Hardware"
+import Services from "./pages/Services"
+import Drivers from "./pages/Drivers"
+import Repair from "./pages/Repair"
+import History from "./pages/History"
 import FirstTime from "./components/firsttime"
 import UpdateManager from "./components/updatemanager"
 
@@ -96,6 +104,14 @@ function App() {
             <Route path="/dns" element={<DNS />} />
             <Route path="/apps" element={<Apps />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/library" element={<Library />} />
+            <Route path="/games" element={<Games />} />
+            <Route path="/network" element={<Network />} />
+            <Route path="/hardware" element={<Hardware />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/drivers" element={<Drivers />} />
+            <Route path="/repair" element={<Repair />} />
+            <Route path="/history" element={<History />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

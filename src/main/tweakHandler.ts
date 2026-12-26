@@ -242,6 +242,7 @@ export const setupTweaksHandlers = (): void => {
     if (!tweak) {
       throw new Error(`No apply script found for tweak: ${name}`)
     }
+    if (tweak.retired) throw new Error("NEXUS X no longer turns off Windows protection")
 
     if (isGPUTweak(tweak)) {
       const gpuInfo = await detectGPU()

@@ -1,5 +1,8 @@
 # Disable Core Isolation
 
+!!! warning "No longer offered"
+    NEXUS X doesn't turn off Windows protection anymore. If this is on from an older version, you can still turn it off again.
+
 ## Overview
 - **ID/URL**: `disable-core-isolation`
 - **Description**: Disables Core Isolation Memory Integrity to improve system performance

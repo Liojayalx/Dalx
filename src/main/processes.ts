@@ -79,16 +79,29 @@ export function groupProcesses(
   return [...apps.values()]
 }
 
-/** Runs a short command and returns its output. Pass untrusted text through env, not the script. */
-export async function runCommand(script: string, env?: Record<string, string>): Promise<string> {
+/** Runs a short command and returns its output. Pass untrusted text through env or input, not the script. */
+export async function runCommand(
+  script: string,
+  env?: Record<string, string>,
+  input?: unknown,
+): Promise<string> {
   const setup =
     "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [Text.Encoding]::UTF8\n"
-  const { stdout } = await execFileAsync(
-    "powershell.exe",
-    ["-NoProfile", "-Command", setup + script],
-    { windowsHide: true, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ...env } },
-  )
-  return stdout
+  const running = execFileAsync("powershell.exe", ["-NoProfile", "-Command", setup + script], {
+    windowsHide: true,
+    maxBuffer: 16 * 1024 * 1024,
+    env: { ...process.env, ...env },
+  })
+  if (input !== undefined) {
+    // plain ASCII, because PowerShell reads its input in the PC's old code page
+    const json = JSON.stringify(input).replace(
+      /[\u0080-\uffff]/g,
+      (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
+    )
+    running.child.stdin!.on("error", () => {}) // it closed early; its own error is the useful one
+    running.child.stdin!.end(json)
+  }
+  return (await running).stdout
 }
 
 async function queryProcesses(): Promise<RawProcess[]> {

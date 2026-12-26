@@ -1,0 +1,3843 @@
+{
+  "tweaks": [
+    {
+      "id": "ad-id",
+      "title": "Turn off the advertising ID",
+      "category": "Privacy",
+      "does": "Apps can no longer use a Windows ID to follow you between apps for ads.",
+      "downside": "Ads stay, but are less personal.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+          "name": "Enabled",
+          "value": 0,
+          "off": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+          "name": "DisabledByGroupPolicy",
+          "value": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Privacy.ps1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        }
+      ],
+      "projects": 10
+    },
+    {
+      "id": "tailored-experiences",
+      "title": "Stop tips and ads based on diagnostic data",
+      "category": "Privacy",
+      "does": "Microsoft stops using your diagnostic data to personalize tips, ads and suggestions.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+          "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Privacy.ps1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        }
+      ],
+      "projects": 9
+    },
+    {
+      "id": "telemetry-minimum",
+      "title": "Send only required diagnostic data",
+      "category": "Privacy",
+      "does": "Limits what Windows sends Microsoft to the required minimum. Home and Pro can't go below this, so tweaks that say they set it to 0 do the same thing.",
+      "downside": "Settings shows this as managed by your organization. Windows Insider builds need more data.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "AllowTelemetry",
+          "value": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/utils/Individual-Tweaks.psm1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/wtelemetry.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "id": "feedback-requests",
+      "title": "Stop Windows asking for feedback",
+      "category": "Privacy",
+      "does": "No more pop-ups asking how likely you are to recommend Windows.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Siuf\\Rules",
+          "name": "NumberOfSIUFInPeriod",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "DoNotShowFeedbackNotifications",
+          "value": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Telemetry.reg"
+        }
+      ],
+      "projects": 8
+    },
+    {
+      "id": "activity-history",
+      "title": "Turn off activity history",
+      "category": "Privacy",
+      "does": "Windows stops keeping and uploading a list of the apps and files you use.",
+      "downside": "Timeline in Windows 10 stops working.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "PublishUserActivities",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "UploadUserActivities",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Telemetry.reg"
+        }
+      ],
+      "projects": 7
+    },
+    {
+      "id": "online-speech",
+      "title": "Turn off online speech recognition",
+      "category": "Privacy",
+      "does": "Your voice is no longer sent to Microsoft's servers.",
+      "downside": "Dictation with Win+H needs it.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+          "name": "HasAccepted",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Telemetry.reg"
+        }
+      ],
+      "projects": 7
+    },
+    {
+      "id": "typing-personalization",
+      "title": "Stop collecting typing and handwriting",
+      "category": "Privacy",
+      "does": "Windows stops building a personal dictionary from what you type and write.",
+      "downside": "Word suggestions get less personal.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitTextCollection",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitInkCollection",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\InputPersonalization\\TrainedDataStore",
+          "name": "HarvestContacts",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Personalization\\Settings",
+          "name": "AcceptedPrivacyPolicy",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Privacy.ps1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        }
+      ],
+      "projects": 8
+    },
+    {
+      "id": "typing-insights",
+      "title": "Turn off typing insights",
+      "category": "Privacy",
+      "does": "Windows stops keeping statistics about how you type.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\input\\Settings",
+          "name": "InsightsEnabled",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/PrivacyOptimizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "id": "language-list",
+      "title": "Hide your language list from websites",
+      "category": "Privacy",
+      "does": "Websites can't read your Windows language list, which can help identify you.",
+      "downside": "Some sites may open in English.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\International\\User Profile",
+          "name": "HttpAcceptLanguageOptOut",
+          "value": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Privacy.ps1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Telemetry.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        }
+      ],
+      "projects": 7
+    },
+    {
+      "id": "app-launch-tracking",
+      "title": "Stop tracking which apps you open",
+      "category": "Privacy",
+      "does": "Windows stops counting app launches.",
+      "downside": "The Start menu can't show your most used apps.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_TrackProgs",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Firever-ultix/WinUltix",
+          "file": "src/Modules/Z3_Registry.ps1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        }
+      ],
+      "projects": 7
+    },
+    {
+      "id": "search-history",
+      "title": "Turn off search history on this PC",
+      "category": "Privacy",
+      "does": "Windows Search stops remembering what you looked for.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+          "name": "IsDeviceSearchHistoryEnabled",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/wsearchtelemetry.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/PrivacyOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "search-highlights",
+      "title": "Turn off search highlights",
+      "category": "Privacy",
+      "does": "Removes the news, games and ads from the search box.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+          "name": "IsDynamicSearchBoxEnabled",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/wsearchtelemetry.ps1"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/PrivacyOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "cloud-search",
+      "title": "Keep cloud files out of Windows Search",
+      "category": "Privacy",
+      "does": "Search only looks on this PC, not in OneDrive or Outlook online.",
+      "downside": "Online files won't show up in search.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+          "name": "IsMSACloudSearchEnabled",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+          "name": "IsAADCloudSearchEnabled",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/wsearchtelemetry.ps1"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/PrivacyOptimizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "id": "app-diagnostics",
+      "title": "Stop apps reading info about other apps",
+      "category": "Privacy",
+      "does": "Store apps can't see which other apps are running.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics",
+          "name": "Value",
+          "value": "Deny",
+          "off": "Allow"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Privacy.ps1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/diagaccess.ps1"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/PrivacyOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "clipboard-sync",
+      "title": "Stop the clipboard syncing online",
+      "category": "Privacy",
+      "does": "What you copy stays on this PC.",
+      "downside": "You can't paste between your devices.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "AllowCrossDeviceClipboard",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 1
+    },
+    {
+      "id": "find-my-device",
+      "title": "Turn off Find My Device",
+      "category": "Privacy",
+      "does": "Windows stops sending this PC's location to Microsoft.",
+      "downside": "You can't find or lock a lost laptop.",
+      "verdict": "preference",
+      "after": "none",
+      "risk": "medium",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice",
+          "name": "AllowFindMyDevice",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Find_My_Device.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "id": "error-reporting",
+      "title": "Stop sending error reports",
+      "category": "Privacy",
+      "does": "Crash details are no longer sent to Microsoft.",
+      "downside": "Microsoft can't suggest a fix after a crash.",
+      "verdict": "preference",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+          "name": "Disabled",
+          "value": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/wtelemetry.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/PrivacyOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "ceip",
+      "title": "Turn off the experience improvement program",
+      "category": "Privacy",
+      "does": "Stops the background tasks that collect usage data for Microsoft.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows",
+          "name": "CEIPEnable",
+          "value": 0
+        },
+        {
+          "type": "task",
+          "name": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
+          "value": false
+        },
+        {
+          "type": "task",
+          "name": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
+          "value": false
+        }
+      ],
+      "sources": [
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.App/TweaksImpl/DebloatService.cs"
+        },
+        {
+          "repo": "Atlas-OS/Atlas",
+          "file": "package/Executables/AtlasModules/Scripts/Tweaks/debloat/disable-scheduled-tasks.psd1"
+        },
+        {
+          "repo": "Firever-ultix/WinUltix",
+          "file": "tests/suites/07_Z4_Services.Tests.ps1"
+        },
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Scanner/Wgo.Scanner.psm1"
+        }
+      ],
+      "projects": 18
+    },
+    {
+      "id": "compat-telemetry",
+      "title": "Stop the compatibility data scan",
+      "category": "Privacy",
+      "does": "Stops CompatTelRunner.exe, which can use a lot of CPU and disk while it scans your apps.",
+      "downside": "Windows Update may know less about problem apps before a big upgrade.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+          "name": "AITEnable",
+          "value": 0
+        },
+        {
+          "type": "task",
+          "name": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
+          "value": false
+        },
+        {
+          "type": "task",
+          "name": "\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
+          "value": false
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "functions/private/Invoke-WinUtilISOScript.ps1"
+        },
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.Core/Suggestions/SuggestionEngine.cs"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "functions/private/Invoke-WinUtilISOScript.ps1"
+        },
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Scanner/Wgo.Scanner.psm1"
+        }
+      ],
+      "projects": 16
+    },
+    {
+      "id": "diagtrack",
+      "title": "Turn off the diagnostic data service",
+      "category": "Privacy",
+      "does": "Stops the service that uploads diagnostic data (Connected User Experiences and Telemetry).",
+      "downside": "Some features that ask for diagnostic data stay off. A few reports link this to missing Xbox achievements.",
+      "verdict": "proven",
+      "after": "restart",
+      "risk": "medium",
+      "ops": [
+        {
+          "type": "service",
+          "name": "DiagTrack",
+          "value": "disabled"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.Core/Suggestions/SuggestionEngine.cs"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Atlas-OS/Atlas",
+          "file": "tests/Atlas.Tweaks.Tests.ps1"
+        }
+      ],
+      "projects": 25
+    },
+    {
+      "id": "maps-updates",
+      "title": "Stop offline map updates",
+      "category": "Privacy",
+      "does": "Windows stops downloading map updates you may never use.",
+      "downside": "Downloaded maps get old.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\Maps",
+          "name": "AutoUpdateEnabled",
+          "value": 0
+        },
+        {
+          "type": "service",
+          "name": "MapsBroker",
+          "value": "demand"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.App/TweaksImpl/DebloatService.cs"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Atlas-OS/Atlas",
+          "file": "tests/Atlas.Privacy.Tests.ps1"
+        }
+      ],
+      "projects": 18
+    },
+    {
+      "id": "remote-assistance",
+      "title": "Turn off Remote Assistance",
+      "category": "Privacy",
+      "does": "Closes a way for others to connect to this PC.",
+      "downside": "Someone can't help you through Windows Remote Assistance. Other tools still work.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance",
+          "name": "fAllowToGetHelp",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Performance.ps1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/PrivacyOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "autoplay",
+      "title": "Turn off AutoPlay for USB drives and discs",
+      "category": "Privacy",
+      "does": "Nothing opens by itself when you plug in a drive, which is also safer.",
+      "downside": "You open drives yourself.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers",
+          "name": "DisableAutoplay",
+          "value": 1,
+          "off": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Customize/Models/ExplorerCustomizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "id": "edge-telemetry",
+      "title": "Stop Edge sharing your browsing for ads",
+      "category": "Privacy",
+      "does": "Edge stops sending browsing data for personal ads and news.",
+      "downside": "Edge shows that it's managed by your organization.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "PersonalizationReportingEnabled",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "UserFeedbackAllowed",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "DiagnosticData",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Telemetry.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "settings-suggestions",
+      "title": "Remove suggestions from Settings",
+      "category": "Ads and suggestions",
+      "does": "The Settings app stops showing offers.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338393Enabled",
+          "value": 0,
+          "off": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353694Enabled",
+          "value": 0,
+          "off": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353696Enabled",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Windows_Suggestions.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "id": "welcome-screen",
+      "title": "Skip the welcome screen after updates",
+      "category": "Ads and suggestions",
+      "does": "Windows stops showing \"what's new\" after an update.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-310093Enabled",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Windows_Suggestions.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "id": "finish-setup",
+      "title": "Stop \"Let's finish setting up your PC\"",
+      "category": "Ads and suggestions",
+      "does": "Removes the full-screen reminder to use OneDrive, Edge and Microsoft 365.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+          "name": "ScoobeSystemSettingEnabled",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Windows_Suggestions.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "id": "consumer-features",
+      "title": "Stop Windows installing promoted apps",
+      "category": "Ads and suggestions",
+      "does": "Windows won't add apps like games and streaming services by itself.",
+      "downside": "Microsoft only promises this on Enterprise and Education, so other editions may ignore it.",
+      "verdict": "situational",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsConsumerFeatures",
+          "value": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/wtelemetry.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "explorer-ads",
+      "title": "Remove OneDrive ads from File Explorer",
+      "category": "Ads and suggestions",
+      "does": "File Explorer stops showing offers for OneDrive and Microsoft 365.",
+      "downside": "You may miss real OneDrive messages.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSyncProviderNotifications",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Windows_Suggestions.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/wtelemetry.ps1"
+        }
+      ],
+      "projects": 6
+    },
+    {
+      "id": "account-notifications",
+      "title": "Hide account reminders in Start",
+      "category": "Ads and suggestions",
+      "does": "No more dots and messages asking you to back up or sign in.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_AccountNotifications",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "win": 11,
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Windows_Suggestions.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Customize/Models/StartMenuCustomizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "start-recommendations",
+      "title": "Remove tips from Recommended in Start",
+      "category": "Ads and suggestions",
+      "does": "Start stops showing tips and new app offers.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_IrisRecommendations",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "win": 11,
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Windows_Suggestions.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/wsearchtelemetry.ps1"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "id": "notification-suggestions",
+      "title": "Turn off suggested notifications",
+      "category": "Ads and suggestions",
+      "does": "Windows stops sending offers as notifications.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.Suggested",
+          "name": "Enabled",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Windows_Suggestions.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "id": "edge-promotions",
+      "title": "Stop Edge asking to be your browser",
+      "category": "Ads and suggestions",
+      "does": "Edge stops asking to be the default browser and showing its feature tips.",
+      "downside": "Edge shows that it's managed by your organization.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "DefaultBrowserSettingsCampaignEnabled",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "ShowRecommendationsEnabled",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Edge_Ads_And_Suggestions.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "recall",
+      "title": "Turn off Recall",
+      "category": "AI features",
+      "does": "Windows won't take and save pictures of your screen.",
+      "downside": "You can't search through what you did before.",
+      "verdict": "proven",
+      "after": "restart",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableAIDataAnalysis",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "AllowRecallEnablement",
+          "value": 0
+        }
+      ],
+      "win": 11,
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_AI_Recall.reg"
+        },
+        {
+          "repo": "emirttac/WinCleaner",
+          "file": "src/WinCleaner.Data/Catalogs/tweaks.json"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/recall.ps1"
+        }
+      ],
+      "projects": 6
+    },
+    {
+      "id": "click-to-do",
+      "title": "Turn off Click to Do",
+      "category": "AI features",
+      "does": "Windows stops reading what's on screen to suggest actions.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "signout",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableClickToDo",
+          "value": 1
+        }
+      ],
+      "win": 11,
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_AI_Recall.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/clicktodo.ps1"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "id": "notepad-ai",
+      "title": "Remove AI from Notepad",
+      "category": "AI features",
+      "does": "Notepad goes back to being a plain text editor.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\WindowsNotepad",
+          "name": "DisableAIFeatures",
+          "value": 1
+        }
+      ],
+      "win": 11,
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Notepad_AI_Features.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "id": "paint-ai",
+      "title": "Remove AI from Paint",
+      "category": "AI features",
+      "does": "Removes the AI image tools from Paint.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+          "name": "DisableImageCreator",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+          "name": "DisableCocreator",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+          "name": "DisableGenerativeFill",
+          "value": 1
+        }
+      ],
+      "win": 11,
+      "sources": [
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Paint_AI_Features.reg"
+        }
+      ],
+      "projects": 1
+    },
+    {
+      "id": "edge-copilot",
+      "title": "Remove Copilot from the Edge sidebar",
+      "category": "AI features",
+      "does": "Removes the sidebar, and the Copilot button with it.",
+      "downside": "The whole Edge sidebar goes away.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "HubsSidebarEnabled",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Edge_AI_Features.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/PrivacyOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "startup-delay",
+      "title": "Open startup apps without the delay",
+      "category": "Performance",
+      "does": "Windows normally waits before opening startup apps. This removes the wait.",
+      "downside": "On a slow hard drive the desktop can feel busier right after sign-in.",
+      "verdict": "situational",
+      "after": "signout",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+          "name": "StartupDelayInMSec",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Startup_Delay.reg"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "id": "no-autoreboot",
+      "title": "Stop restarts while you're signed in",
+      "category": "Performance",
+      "does": "Windows Update won't restart the PC in the middle of a game or work.",
+      "downside": "You need to restart yourself to finish updates. Microsoft only promises this together with scheduled installs.",
+      "verdict": "situational",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+          "name": "NoAutoRebootWithLoggedOnUsers",
+          "value": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Prevent_Auto_Reboot.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/UpdateOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "storage-sense",
+      "title": "Turn on Storage Sense",
+      "category": "Performance",
+      "does": "Windows deletes temporary files by itself when space runs low.",
+      "downside": "Check in Settings that it isn't set to clean your Downloads folder.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+          "name": "01",
+          "value": 1,
+          "off": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Storage_Sense.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "id": "startup-sound",
+      "title": "Turn off the startup sound",
+      "category": "Performance",
+      "does": "Windows starts quietly.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation",
+          "name": "DisableStartupSound",
+          "value": 1,
+          "off": 0
+        }
+      ],
+      "win": 11,
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/SoundOptimizations.cs"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "id": "background-edge",
+      "title": "Stop Edge running in the background",
+      "category": "Performance",
+      "does": "Edge doesn't start with Windows or stay open after you close it, which frees memory.",
+      "downside": "Edge opens a little slower the first time.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "StartupBoostEnabled",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "BackgroundModeEnabled",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Edge_Startup.reg"
+        }
+      ],
+      "projects": 1
+    },
+    {
+      "id": "background-chrome",
+      "title": "Stop Chrome running in the background",
+      "category": "Performance",
+      "does": "Chrome really closes when you close it.",
+      "downside": "Chrome apps and notifications stop when it's closed. Chrome shows that it's managed.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "BackgroundModeEnabled",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "tools/autounattend.xml"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "tools/autounattend.xml"
+        },
+        {
+          "repo": "Firever-ultix/WinUltix",
+          "file": "src/Modules/Z5_Utilities.ps1"
+        },
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Scanner/Wgo.Scanner.psm1"
+        }
+      ],
+      "projects": 7
+    },
+    {
+      "id": "sysmain-off",
+      "title": "Turn off SysMain (hard drives only)",
+      "category": "Performance",
+      "does": "SysMain loads apps into memory ahead of time. On a slow hard drive it can keep the disk busy.",
+      "downside": "Apps can open slower. It isn't worth it on an SSD.",
+      "verdict": "situational",
+      "after": "restart",
+      "risk": "medium",
+      "ops": [
+        {
+          "type": "service",
+          "name": "SysMain",
+          "value": "disabled"
+        }
+      ],
+      "needs": "hdd",
+      "sources": [
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.Core/Tweaks/TweakCatalog.cs"
+        },
+        {
+          "repo": "Atlas-OS/Atlas",
+          "file": "package/Executables/AtlasModules/Toggles/Services/SuperFetch.psd1"
+        },
+        {
+          "repo": "Firever-ultix/WinUltix",
+          "file": "src/Modules/Z4_Services.ps1"
+        },
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Scanner/Wgo.Scanner.psm1"
+        }
+      ],
+      "projects": 18
+    },
+    {
+      "id": "search-indexing-off",
+      "title": "Turn off search indexing",
+      "category": "Performance",
+      "does": "Stops the background work that indexes your files.",
+      "downside": "Searching in Start, File Explorer and Outlook becomes much slower.",
+      "verdict": "situational",
+      "after": "restart",
+      "risk": "medium",
+      "ops": [
+        {
+          "type": "service",
+          "name": "WSearch",
+          "value": "disabled"
+        }
+      ],
+      "needs": "lowend",
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Atlas-OS/Atlas",
+          "file": "tests/Atlas.Search.Tests.ps1"
+        },
+        {
+          "repo": "Firever-ultix/WinUltix",
+          "file": "src/Modules/Z4_Services.ps1"
+        },
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Scanner/Wgo.Scanner.psm1"
+        }
+      ],
+      "projects": 17
+    },
+    {
+      "id": "power-balanced",
+      "title": "Use the Balanced power plan",
+      "category": "Performance",
+      "does": "Full speed when needed, and less power when idle. The right choice for most PCs.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "power",
+          "name": "active",
+          "value": "381b4222-f694-41f0-9685-ff5bb260df2e"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.Core/Power/PowerCfgParser.cs"
+        },
+        {
+          "repo": "Atlas-OS/Atlas",
+          "file": "tests/fixtures/windows-transition/power-saving-records.json"
+        },
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/lib/Unregister-DuplicatedPowerPlan.psm1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Services/CpuPowerService.cs"
+        }
+      ],
+      "projects": 12
+    },
+    {
+      "id": "power-high",
+      "title": "Use the High performance power plan",
+      "category": "Performance",
+      "does": "Keeps the CPU at higher speeds. It can help with small stutters.",
+      "downside": "More heat and power use, and less battery life. The average FPS usually stays the same.",
+      "verdict": "situational",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "power",
+          "name": "active",
+          "value": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
+        }
+      ],
+      "needs": "desktop",
+      "sources": [
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.Core/Power/PowerCfgParser.cs"
+        },
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Scanner/Wgo.Scanner.psm1"
+        },
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Performance.ps1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.UI/Controls/EnergyPlanControl.xaml.cs"
+        }
+      ],
+      "projects": 12
+    },
+    {
+      "id": "power-saver",
+      "title": "Use the Power saver plan",
+      "category": "Performance",
+      "does": "Makes the battery last longer.",
+      "downside": "The PC is slower.",
+      "verdict": "situational",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "power",
+          "name": "active",
+          "value": "a1841308-3541-4fab-bc81-f71556f20b4a"
+        }
+      ],
+      "needs": "laptop",
+      "sources": [
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.Core/Power/PowerCfgParser.cs"
+        },
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Scanner/Wgo.Scanner.psm1"
+        },
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/lib/Unregister-DuplicatedPowerPlan.psm1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.UI/Controls/EnergyPlanControl.xaml.cs"
+        }
+      ],
+      "projects": 7
+    },
+    {
+      "id": "gamebar-tips",
+      "title": "Turn off Game Bar tips",
+      "category": "Gaming",
+      "does": "No Game Bar pop-up when a game starts.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\GameBar",
+          "name": "ShowStartupPanel",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/gamebar.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "id": "gamebar-controller",
+      "title": "Stop the Xbox button opening Game Bar",
+      "category": "Gaming",
+      "does": "Pressing the Xbox button in a game no longer opens Game Bar.",
+      "downside": "Use Win+G to open it.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\GameBar",
+          "name": "UseNexusForGameBarEnabled",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Game_Bar_Integration.reg"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/gamebar.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "id": "sticky-keys",
+      "title": "Turn off the Sticky Keys shortcut",
+      "category": "Gaming",
+      "does": "Pressing Shift five times no longer interrupts your game.",
+      "downside": "Turn it on in Settings if you need Sticky Keys.",
+      "verdict": "proven",
+      "after": "signout",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Accessibility\\StickyKeys",
+          "name": "Flags",
+          "value": "506",
+          "off": "510"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Sticky_Keys_Shortcut.reg"
+        }
+      ],
+      "projects": 8
+    },
+    {
+      "id": "filter-keys",
+      "title": "Turn off the Filter Keys shortcut",
+      "category": "Gaming",
+      "does": "Holding right Shift no longer turns on Filter Keys.",
+      "downside": "Turn it on in Settings if you need Filter Keys.",
+      "verdict": "proven",
+      "after": "signout",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response",
+          "name": "Flags",
+          "value": "122",
+          "off": "126"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "id": "toggle-keys",
+      "title": "Turn off the Toggle Keys shortcut",
+      "category": "Gaming",
+      "does": "Holding Num Lock no longer turns on Toggle Keys.",
+      "downside": "Turn it on in Settings if you need Toggle Keys.",
+      "verdict": "proven",
+      "after": "signout",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Accessibility\\ToggleKeys",
+          "name": "Flags",
+          "value": "58",
+          "off": "62"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "id": "mpo-off",
+      "title": "Turn off multiplane overlay (fixes flicker)",
+      "category": "Gaming",
+      "does": "A known fix for flicker, black flashes and stutter with some graphics drivers.",
+      "downside": "Only use it if you have the problem. It can add delay in windowed games and use more power.",
+      "verdict": "situational",
+      "after": "restart",
+      "risk": "medium",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm",
+          "name": "OverlayTestMode",
+          "value": 5
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/mpo.ps1"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        },
+        {
+          "repo": "valleyofdoom/PC-Tuning",
+          "file": "README.md"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "keyboard-delay",
+      "title": "Shortest key repeat delay",
+      "category": "Gaming",
+      "does": "Held keys start repeating sooner. It doesn't make key presses faster.",
+      "downside": "Letters can repeat by accident when typing slowly.",
+      "verdict": "preference",
+      "after": "signout",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Keyboard",
+          "name": "KeyboardDelay",
+          "value": "0",
+          "off": "1"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Core/Wgo.Core.psm1"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "id": "show-extensions",
+      "title": "Show file extensions",
+      "category": "File Explorer and look",
+      "does": "See the real type of every file. It also helps you spot fake files like photo.jpg.exe.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "HideFileExt",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Show_Extensions_For_Known_File_Types.reg"
+        }
+      ],
+      "projects": 8
+    },
+    {
+      "id": "show-hidden",
+      "title": "Show hidden files",
+      "category": "File Explorer and look",
+      "does": "Shows files and folders Windows hides.",
+      "downside": "Folders look messier.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Hidden",
+          "value": 1,
+          "off": 2
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Show_Hidden_Folders.reg"
+        }
+      ],
+      "projects": 8
+    },
+    {
+      "id": "open-this-pc",
+      "title": "Open File Explorer on This PC",
+      "category": "File Explorer and look",
+      "does": "File Explorer opens with your drives instead of Home or Quick access.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "LaunchTo",
+          "value": 1,
+          "off": 2
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Launch_File_Explorer_To_Home.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        }
+      ],
+      "projects": 6
+    },
+    {
+      "id": "copy-details",
+      "title": "Show full details when copying files",
+      "category": "File Explorer and look",
+      "does": "The copy window shows the speed graph right away.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\OperationStatusManager",
+          "name": "EnthusiastMode",
+          "value": 1,
+          "off": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "id": "full-path",
+      "title": "Show the full path in the title bar",
+      "category": "File Explorer and look",
+      "does": "File Explorer shows where you are.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState",
+          "name": "FullPath",
+          "value": 1,
+          "off": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Customize/Models/ExplorerCustomizations.cs"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "id": "compact-view",
+      "title": "Use compact spacing in File Explorer",
+      "category": "File Explorer and look",
+      "does": "Fits more files on screen.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "UseCompactMode",
+          "value": 1,
+          "off": 0
+        }
+      ],
+      "win": 11,
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Customize/Models/ExplorerCustomizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "quick-access-recent",
+      "title": "Hide recent files in Quick access",
+      "category": "File Explorer and look",
+      "does": "File Explorer stops showing what you opened lately.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+          "name": "ShowRecent",
+          "value": 0,
+          "off": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+          "name": "ShowFrequent",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Customize/Models/ExplorerCustomizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "id": "long-paths",
+      "title": "Allow very long file paths",
+      "category": "File Explorer and look",
+      "does": "Apps that support it can use paths over 260 characters. Useful for coding and modding.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "proven",
+      "after": "restart",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+          "name": "LongPathsEnabled",
+          "value": 1,
+          "off": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        }
+      ],
+      "projects": 6
+    },
+    {
+      "id": "wallpaper-quality",
+      "title": "Keep wallpapers at full quality",
+      "category": "File Explorer and look",
+      "does": "Windows stops compressing your wallpaper.",
+      "downside": "The wallpaper uses slightly more memory.",
+      "verdict": "proven",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Desktop",
+          "name": "JPEGImportQuality",
+          "value": 100
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "id": "scrollbars",
+      "title": "Always show scroll bars",
+      "category": "File Explorer and look",
+      "does": "Scroll bars stay visible in Windows apps.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Accessibility",
+          "name": "DynamicScrollbars",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "id": "aero-shake",
+      "title": "Turn off shake to minimize",
+      "category": "File Explorer and look",
+      "does": "Shaking a window no longer minimizes the others.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "DisallowShaking",
+          "value": 1,
+          "off": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "id": "snap-flyout",
+      "title": "Hide snap layouts on the maximize button",
+      "category": "File Explorer and look",
+      "does": "The layout menu no longer pops up.",
+      "downside": "Win+Z still opens it.",
+      "verdict": "preference",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "EnableSnapAssistFlyout",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "win": 11,
+      "sources": [
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Snap_Layouts.reg"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/snapflyout.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "id": "lock-screen-blur",
+      "title": "Remove blur from the sign-in screen",
+      "category": "File Explorer and look",
+      "does": "Shows your picture clearly when you sign in.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "DisableAcrylicBackgroundOnLogon",
+          "value": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "id": "verbose-status",
+      "title": "Show details when starting and shutting down",
+      "category": "File Explorer and look",
+      "does": "Windows says what it's doing, which helps find what makes it slow.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "none",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+          "name": "verbosestatus",
+          "value": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/verboselogon.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/Utilities.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "taskbar-chat",
+      "title": "Remove Chat from the taskbar",
+      "category": "Taskbar and Start",
+      "does": "Removes the Chat button.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarMn",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "win": 11,
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Chat_Taskbar.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "meet-now",
+      "title": "Remove Meet Now from the taskbar",
+      "category": "Taskbar and Start",
+      "does": "Removes the Skype button by the clock.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "HideSCAMeetNow",
+          "value": 1
+        }
+      ],
+      "win": 10,
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Chat_Taskbar.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Customize/Models/TaskbarCustomizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "taskbar-people",
+      "title": "Remove People from the taskbar",
+      "category": "Taskbar and Start",
+      "does": "Removes the People button.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\People",
+          "name": "PeopleBand",
+          "value": 0
+        }
+      ],
+      "win": 10,
+      "sources": [
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_10_LTSC_2019/Module/Sophia.psm1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "id": "search-icon",
+      "title": "Shrink the search box to an icon",
+      "category": "Taskbar and Start",
+      "does": "Leaves more room on the taskbar.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "SearchboxTaskbarMode",
+          "value": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Show_Search_Box.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        }
+      ],
+      "projects": 6
+    },
+    {
+      "id": "cortana-button",
+      "title": "Remove Cortana from the taskbar",
+      "category": "Taskbar and Start",
+      "does": "Removes the Cortana button.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowCortanaButton",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "win": 10,
+      "sources": [
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_10_PowerShell_7/Module/Sophia.psm1"
+        }
+      ],
+      "projects": 1
+    },
+    {
+      "id": "taskbar-never-combine",
+      "title": "Never combine taskbar buttons",
+      "category": "Taskbar and Start",
+      "does": "Every window gets its own button.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarGlomLevel",
+          "value": 2,
+          "off": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Combine_Taskbar_Always.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Customize/Models/TaskbarCustomizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "id": "start-more-pins",
+      "title": "Show more pins in Start",
+      "category": "Taskbar and Start",
+      "does": "Start shows more of your apps and fewer recommendations.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_Layout",
+          "value": 1,
+          "off": 0
+        }
+      ],
+      "win": 11,
+      "sources": [
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Undo/Enable_Start_Recommended.reg"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_LTSC_2024/Module/Sophia.psm1"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Customize/Models/StartMenuCustomizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "id": "start-recent-apps",
+      "title": "Hide recently added apps in Start",
+      "category": "Taskbar and Start",
+      "does": "Start stops listing new apps.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start",
+          "name": "ShowRecentList",
+          "value": 0
+        }
+      ],
+      "win": 11,
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/recentapps.ps1"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Customize/Models/StartMenuCustomizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "recent-docs",
+      "title": "Stop showing recent files in Start",
+      "category": "Taskbar and Start",
+      "does": "Recent files no longer show in Start and jump lists.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_TrackDocs",
+          "value": 0,
+          "off": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Firever-ultix/WinUltix",
+          "file": "src/Modules/Z3_Registry.ps1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Customize/Models/StartMenuCustomizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "battery-percent",
+      "title": "Show battery percentage",
+      "category": "Taskbar and Start",
+      "does": "Shows the number next to the battery icon.",
+      "downside": "Nothing to give up for most people.",
+      "verdict": "preference",
+      "after": "explorer",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "IsBatteryPercentageEnabled",
+          "value": 1,
+          "off": 0
+        }
+      ],
+      "win": 11,
+      "minBuild": 26100,
+      "needs": "laptop",
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "id": "driver-updates-off",
+      "title": "Stop Windows Update changing drivers",
+      "category": "Network and updates",
+      "does": "Windows Update won't replace a driver you chose yourself, like a graphics driver.",
+      "downside": "You need to get driver updates, including security fixes, yourself.",
+      "verdict": "situational",
+      "after": "none",
+      "risk": "medium",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "ExcludeWUDriversInQualityUpdate",
+          "value": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Atlas-OS/Atlas",
+          "file": "package/Executables/AtlasDesktop/2. Drivers/Drivers from Windows Update/Disable Drivers from Windows Update.reg"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Driver_Updates.reg"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/driverupdates.ps1"
+        }
+      ],
+      "projects": 6
+    },
+    {
+      "id": "store-autoupdate-off",
+      "title": "Stop automatic Store app updates",
+      "category": "Network and updates",
+      "does": "Store apps don't download updates in the background.",
+      "downside": "Update them yourself in the Store, because updates include security fixes.",
+      "verdict": "preference",
+      "after": "none",
+      "risk": "medium",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsStore",
+          "name": "AutoDownload",
+          "value": 2
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/msstoreupdates.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/UpdateOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "wpbt",
+      "title": "Stop the BIOS installing software",
+      "category": "Network and updates",
+      "does": "Some PC makers use the BIOS to put their software back after a clean install. This blocks that.",
+      "downside": "Some laptops use it for anti-theft tools.",
+      "verdict": "situational",
+      "after": "restart",
+      "risk": "medium",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager",
+          "name": "DisableWpbtExecution",
+          "value": 1
+        }
+      ],
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Device_Auto_App_Download.reg"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/wpbt.ps1"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "id": "smb1-off",
+      "title": "Keep the old SMB1 sharing off",
+      "category": "Network and updates",
+      "does": "SMB1 is how WannaCry spread. This keeps it off for shared folders.",
+      "downside": "Very old printers and network drives may need it.",
+      "verdict": "proven",
+      "after": "restart",
+      "risk": "low",
+      "ops": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters",
+          "name": "SMB1",
+          "value": 0
+        }
+      ],
+      "sources": [
+        {
+          "repo": "Firever-ultix/WinUltix",
+          "file": "src/Modules/Z2_Bloatware.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "undergroundwires/privacy.sexy",
+          "file": "src/application/collections/windows.yaml"
+        }
+      ],
+      "projects": 3
+    }
+  ],
+  "rejected": [
+    {
+      "title": "Turn off Windows Defender",
+      "why": "Leaves the PC without protection from viruses. No speed gain is worth that.",
+      "category": "Security",
+      "verdict": "unsafe",
+      "sources": [
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Security.ps1"
+        },
+        {
+          "repo": "W4RH4WK/Debloat-Windows-10",
+          "file": "utils/lower-ram-usage.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/Resources/Scripts/EnableDefenderSafeMode1903Plus.bat"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "title": "Turn off Memory integrity and VBS",
+      "why": "It can cost some FPS on older CPUs, but it stops malicious drivers taking over Windows, and some anti-cheats need it.",
+      "category": "Security",
+      "verdict": "unsafe",
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/coreisolation.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "title": "Turn off Spectre and Meltdown protection",
+      "why": "Lets programs, and in some cases websites, read secrets from memory. Newer CPUs gain almost nothing.",
+      "category": "Security",
+      "verdict": "unsafe",
+      "sources": [
+        {
+          "repo": "Atlas-OS/Atlas",
+          "file": "package/Executables/AtlasModules/Toggles/Security/Mitigations.ps1"
+        },
+        {
+          "repo": "krezio/framecalm",
+          "file": "src/Framecalm.Windows/Data/tweaks.json"
+        },
+        {
+          "repo": "undergroundwires/privacy.sexy",
+          "file": "src/application/collections/windows.yaml"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "title": "Turn off User Account Control",
+      "why": "Any program could take full control without asking, and Store apps can break.",
+      "category": "Security",
+      "verdict": "unsafe",
+      "sources": [
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Core/Wgo.Core.psm1"
+        },
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Security.ps1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "title": "Turn off SmartScreen",
+      "why": "Removes the warning about dangerous downloads. It has no effect on game speed.",
+      "category": "Security",
+      "verdict": "unsafe",
+      "sources": [
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Security.ps1"
+        },
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "title": "Turn off Windows Update",
+      "why": "Security holes stay open. Use \"Stop restarts while you're signed in\" instead.",
+      "category": "Security",
+      "verdict": "unsafe",
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "functions/public/Invoke-WPFUpdatesdisable.ps1"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "functions/public/Invoke-WPFUpdatesdisable.ps1"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/disableupdate.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 5
+    },
+    {
+      "title": "Turn off the firewall",
+      "why": "Opens the PC to your network. The firewall costs almost no speed.",
+      "category": "Security",
+      "verdict": "unsafe",
+      "sources": [
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.Core/Security/StaticAnalysis/ScriptAnalyzer.cs"
+        },
+        {
+          "repo": "undergroundwires/privacy.sexy",
+          "file": "src/application/collections/windows.yaml"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "title": "Remove the \"downloaded from the internet\" mark",
+      "why": "SmartScreen and Office use that mark to protect you.",
+      "category": "Security",
+      "verdict": "unsafe",
+      "sources": [
+        {
+          "repo": "farag2/Sophia-Script-for-Windows",
+          "file": "src/Sophia_Script_for_Windows_11_Arm_PowerShell_7/Module/Sophia.psm1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "title": "Turn off DEP",
+      "why": "DEP blocks a common way to attack programs. Turning it off gives no measurable speed.",
+      "category": "Security",
+      "verdict": "unsafe",
+      "sources": [
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Core/Wgo.Core.psm1"
+        }
+      ],
+      "projects": 1
+    },
+    {
+      "title": "Turn off the page file",
+      "why": "Games and apps crash when memory runs out, even with 32 GB. Windows manages its size well.",
+      "category": "Memory",
+      "verdict": "unsafe",
+      "sources": [],
+      "projects": 0
+    },
+    {
+      "title": "Clear standby memory on a timer",
+      "why": "Standby memory is a cache that Windows frees right away when needed. Clearing it makes the PC load things from disk again.",
+      "category": "Memory",
+      "verdict": "placebo",
+      "sources": [
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.Core/Models/AppSettings.cs"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Services/MemoryService.cs"
+        },
+        {
+          "repo": "limburatorul/sysoptimizer",
+          "file": "Sysoptimizer/MainWindow.Monitor.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "title": "Clear the page file at shutdown",
+      "why": "Makes every shutdown much slower and gives no speed.",
+      "category": "Memory",
+      "verdict": "placebo",
+      "sources": [
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Performance.ps1"
+        }
+      ],
+      "projects": 1
+    },
+    {
+      "title": "LargeSystemCache",
+      "why": "A setting for old file servers. It takes memory away from games.",
+      "category": "Memory",
+      "verdict": "obsolete",
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        }
+      ],
+      "projects": 1
+    },
+    {
+      "title": "DisablePagingExecutive",
+      "why": "Kept drivers in memory on Windows XP-era PCs. There's no measured gain on PCs with enough memory.",
+      "category": "Memory",
+      "verdict": "obsolete",
+      "sources": [
+        {
+          "repo": "Firever-ultix/WinUltix",
+          "file": "src/Modules/Core_Engine.ps1"
+        },
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Scanner/Wgo.Scanner.psm1"
+        },
+        {
+          "repo": "drsamonline/ULTIMATE-WINDOWS-OPTIMIZER",
+          "file": "README.md"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "title": "Join service processes (SvcHostSplitThresholdInKB)",
+      "why": "Shows fewer processes in Task Manager and saves a little memory. One crashing service then takes others down with it.",
+      "category": "Memory",
+      "verdict": "placebo",
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Performance.ps1"
+        },
+        {
+          "repo": "W4RH4WK/Debloat-Windows-10",
+          "file": "utils/lower-ram-usage.reg"
+        }
+      ],
+      "projects": 7
+    },
+    {
+      "title": "Turn off Prefetch",
+      "why": "Apps and Windows start slower. Windows already adjusts it for SSDs.",
+      "category": "Memory",
+      "verdict": "placebo",
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "W4RH4WK/Debloat-Windows-10",
+          "file": "utils/disable-prefetch-prelaunch.ps1"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "title": "NetworkThrottlingIndex",
+      "why": "It limits other network traffic while media plays, at speeds games don't reach. Nobody has shown a gain in games.",
+      "category": "Network",
+      "verdict": "unproven",
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "W4RH4WK/Debloat-Windows-10",
+          "file": "utils/lower-ram-usage.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "title": "SystemResponsiveness = 0",
+      "why": "It sets how much CPU is kept for normal apps while media plays. Windows treats values under 10 as 20, so 0 does nothing useful.",
+      "category": "CPU",
+      "verdict": "placebo",
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "W4RH4WK/Debloat-Windows-10",
+          "file": "utils/lower-ram-usage.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "title": "Games task priority (MMCSS)",
+      "why": "Only used by programs that register for the \"Games\" task, and few games do.",
+      "category": "CPU",
+      "verdict": "unproven",
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "W4RH4WK/Debloat-Windows-10",
+          "file": "utils/lower-ram-usage.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "title": "Turn off Nagle's algorithm (TcpAckFrequency, TCPNoDelay)",
+      "why": "Most online games use UDP, where it does nothing. Games that use TCP usually turn it off themselves.",
+      "category": "Network",
+      "verdict": "placebo",
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        }
+      ],
+      "projects": 2
+    },
+    {
+      "title": "Turn off TCP auto-tuning",
+      "why": "Limits your download speed on a fast connection.",
+      "category": "Network",
+      "verdict": "harmful",
+      "sources": [
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Core/Wgo.Core.psm1"
+        }
+      ],
+      "projects": 1
+    },
+    {
+      "title": "Turn off IPv6",
+      "why": "Microsoft advises against it, and parts of Windows expect it.",
+      "category": "Network",
+      "verdict": "harmful",
+      "sources": [
+        {
+          "repo": "ChrisTitusTech/winutil",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "6t9xstar/winutil-pro",
+          "file": "config/tweaks.json"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/tweaks/ipv6.ps1"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "title": "Free the \"20% reserved bandwidth\"",
+      "why": "A myth. The limit only applies to apps that ask for priority, and others can use it the rest of the time.",
+      "category": "Network",
+      "verdict": "placebo",
+      "sources": [
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 1
+    },
+    {
+      "title": "useplatformclock or useplatformtick",
+      "why": "Forces an older, slower timer. It can lower FPS and add stutter.",
+      "category": "CPU",
+      "verdict": "harmful",
+      "sources": [
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.App/Services/BootTimerService.cs"
+        },
+        {
+          "repo": "Firever-ultix/WinUltix",
+          "file": "tests/suites/10_Z7_Hardware.Tests.ps1"
+        },
+        {
+          "repo": "emirttac/WinCleaner",
+          "file": "src/WinCleaner/Resources/Strings.ru.xaml"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "title": "Force a 0.5 ms timer all the time",
+      "why": "Games already ask for the timer they need. Forcing it wastes power, and since Windows 10 2004 it doesn't affect other programs anyway.",
+      "category": "CPU",
+      "verdict": "placebo",
+      "sources": [
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.Core/Models/AppSettings.cs"
+        },
+        {
+          "repo": "Atlas-OS/Atlas",
+          "file": "package/Executables/AtlasModules/Toggles/General/TimerResolution.psd1"
+        },
+        {
+          "repo": "Firever-ultix/WinUltix",
+          "file": "src/Modules/Z7_Hardware.ps1"
+        },
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Native/Wgo.Native.psm1"
+        }
+      ],
+      "projects": 7
+    },
+    {
+      "title": "Real-time priority for games",
+      "why": "The game can block your mouse, keyboard and sound, and freeze the PC.",
+      "category": "CPU",
+      "verdict": "unsafe",
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Services/ProcessService.cs"
+        }
+      ],
+      "projects": 1
+    },
+    {
+      "title": "Turn off CPU core parking everywhere",
+      "why": "Can get in the way of how newer Intel and Ryzen X3D CPUs pick the right cores.",
+      "category": "CPU",
+      "verdict": "harmful",
+      "sources": [
+        {
+          "repo": "0xmortuex/Nexus",
+          "file": "src/Nexus.Core/Tweaks/TweakCatalog.cs"
+        },
+        {
+          "repo": "Khotyz/WGO",
+          "file": "Modules/Wgo.Scanner/Wgo.Scanner.psm1"
+        },
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Services/TurboCeilingService.cs"
+        },
+        {
+          "repo": "emirttac/WinCleaner",
+          "file": "tests/WinCleaner.Core.Tests/CommandDetectAndTaskStateTests.cs"
+        }
+      ],
+      "projects": 8
+    },
+    {
+      "title": "Turn off power throttling",
+      "why": "Only affects background apps. Gains in games haven't been shown, and laptops lose battery life.",
+      "category": "CPU",
+      "verdict": "unproven",
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "W4RH4WK/Debloat-Windows-10",
+          "file": "utils/lower-ram-usage.reg"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/PowerOptimizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "title": "Close hung apps and services faster",
+      "why": "Can lose work that an app was still saving at shutdown.",
+      "category": "System",
+      "verdict": "harmful",
+      "sources": [
+        {
+          "repo": "LeDragoX/Win-Debloat-Tools",
+          "file": "src/scripts/Optimize-Performance.ps1"
+        },
+        {
+          "repo": "W4RH4WK/Debloat-Windows-10",
+          "file": "utils/lower-ram-usage.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "title": "Turn off automatic maintenance",
+      "why": "This also stops SSD TRIM, disk checks and security scans.",
+      "category": "System",
+      "verdict": "harmful",
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/PrivacyOptimizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "title": "Registry cleaners",
+      "why": "Leftover registry entries don't slow Windows down, and removing the wrong one can break it.",
+      "category": "System",
+      "verdict": "placebo",
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/ServiceConfiguration.cs"
+        },
+        {
+          "repo": "builtbybel/CrapFixer",
+          "file": "README.md"
+        },
+        {
+          "repo": "memstechtips/Winhance",
+          "file": "src/Winhance.Core/Features/SoftwareApps/Catalogs/ExternalAppDefinitions.OtherUtilities.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/SoftwareApps/Models/ExternalAppDefinitions.OtherUtilities.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "title": "Delete Windows logs and the Prefetch folder",
+      "why": "Frees a few megabytes, makes the next starts slower and removes the clues needed to fix problems.",
+      "category": "System",
+      "verdict": "placebo",
+      "sources": [
+        {
+          "repo": "Firever-ultix/WinUltix",
+          "file": "src/Modules/Z7B_Diagnostics.ps1"
+        },
+        {
+          "repo": "undergroundwires/privacy.sexy",
+          "file": "src/application/collections/windows.yaml"
+        },
+        {
+          "repo": "valleyofdoom/PC-Tuning",
+          "file": "README.md"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "title": "Disable long lists of services",
+      "why": "Old lists break printing, Bluetooth, the Store or updates. Idle services use almost no CPU.",
+      "category": "System",
+      "verdict": "harmful",
+      "sources": [
+        {
+          "repo": "Raphire/Win11Debloat",
+          "file": "Regfiles/Disable_Telemetry.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        }
+      ],
+      "projects": 3
+    },
+    {
+      "title": "Bigger mouse and keyboard data queue",
+      "why": "The queue only matters when it's full, and it never is. A small one drops input.",
+      "category": "Input",
+      "verdict": "placebo",
+      "sources": [],
+      "projects": 0
+    },
+    {
+      "title": "Turn off fullscreen optimizations for every game",
+      "why": "Newer Windows versions show most games just as fast this way, with quicker Alt+Tab. Turn it off only for a game with a problem.",
+      "category": "Gaming",
+      "verdict": "obsolete",
+      "sources": [
+        {
+          "repo": "Maximiliano-Fallini/WinForge",
+          "file": "src/WHPO.Core/Optimizations/optimization-catalog.json"
+        },
+        {
+          "repo": "W4RH4WK/Debloat-Windows-10",
+          "file": "utils/lower-ram-usage.reg"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        },
+        {
+          "repo": "sh1zen/win-optimizer",
+          "file": "src/WinOptimizer.Core/Features/Optimize/Models/GamingAndPerformanceOptimizations.cs"
+        }
+      ],
+      "projects": 4
+    },
+    {
+      "title": "Change CPU voltage or power limits from Windows",
+      "why": "Can crash or overheat the PC, and needs a driver with full access to the hardware.",
+      "category": "Hardware",
+      "verdict": "unsafe",
+      "sources": [],
+      "projects": 0
+    },
+    {
+      "title": "Skip Windows 11 hardware checks",
+      "why": "It isn't a speed tweak, and Microsoft doesn't promise updates on those PCs.",
+      "category": "System",
+      "verdict": "unproven",
+      "sources": [
+        {
+          "repo": "builtbybel/ThisIsWin11",
+          "file": "collections/tpm_on.bat"
+        },
+        {
+          "repo": "flick9000/winscript",
+          "file": "shared/scripts/unattend.ts"
+        },
+        {
+          "repo": "hellzerg/optimizer",
+          "file": "Optimizer/OptimizeHelper.cs"
+        }
+      ],
+      "projects": 3
+    }
+  ]
+}
