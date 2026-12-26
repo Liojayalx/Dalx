@@ -62,17 +62,14 @@ function Checkup() {
   return (
     <RootDiv>
       <div className="max-w-[1800px] mx-auto space-y-4">
-        <Card className="flex items-center justify-between gap-4 p-5">
-          <div>
-            <h1 className="text-2xl font-bold text-sparkle-text">PC Checkup</h1>
-            <p role="status" className="text-sm text-sparkle-text-secondary">
-              {summary}
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-4">
+          <p role="status" className="text-sm text-sparkle-text-secondary">
+            {summary}
+          </p>
           <Button variant="outline" className="gap-2" onClick={run} disabled={checking}>
             <RefreshCw size={16} className={checking ? "animate-spin" : ""} /> Check again
           </Button>
-        </Card>
+        </div>
         {checks && (
           <Card className="overflow-hidden divide-y divide-sparkle-border">
             {checks.map((c) => (

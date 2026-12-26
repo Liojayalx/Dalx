@@ -39,7 +39,10 @@ test("every library tweak turns on, is seen as on, and goes back exactly", async
 
   assert.deepEqual(failed, [])
   assert.equal(done.length, off.length)
-  data.tweaks.forEach((t, i) => assert.notEqual(isOn(t, after[i]), false, `${t.id} isn't on`))
+  data.tweaks.forEach((t, i) => {
+    // only one power plan can be active, so these replace each other
+    if (t.ops[0].type !== "power") assert.notEqual(isOn(t, after[i]), false, `${t.id} isn't on`)
+  })
   assert.deepEqual(undone.failed, [])
   data.tweaks.forEach((t, i) => assert.deepEqual(restored[i], before[i], `${t.id} left something`))
 })
@@ -152,6 +155,11 @@ test("game mode notices a game, and puts everything back when it closes", async 
   const game = spawn(exe, { stdio: "ignore" })
   const priority = async (p) =>
     (await runCommand(`"$((Get-Process -Id ${p.pid}).PriorityClass)"`)).trim()
+
+  // programs start with the priority of what started them, and CI doesn't run at normal priority
+  await runCommand(
+    `Get-Process -Id ${game.pid}, ${browser.pid} | ForEach-Object { $_.PriorityClass = 'Normal' }`,
+  )
 
   const mode = new GameMode(engine, async () => true)
   try {

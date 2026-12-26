@@ -1,0 +1,20 @@
+# Changelog
+
+## 2.27.0 (not released)
+
+### New
+
+- New Titanium look with 9 sections instead of a long menu, and a new header on every page
+- Dashboard: a score from real checks, live readings and the power plan in one place
+- AI Assistant: ask Gemini anything about your PC. It suggests tweaks and shows buttons for them, but can't change anything. Your PC's specs are only sent if you turn that on
+- Tweak Center: 84 tweaks found by comparing 97 projects, with downsides and sources, plus 37 popular ones left out and why
+- Optimizer: pick a profile, untick what you don't want, then run it
+- Change history: see old and new values, and undo
+- Games: finds installed games, game mode, and an FPS test that only claims a gain when it's bigger than the noise
+- Telemetry: live charts of the last 5 minutes. Hardware: what's inside, and what would help
+- Network, Services, Drivers and Repair
+
+### Changed
+
+- Turning off Defender or Memory integrity is no longer offered. If it's on, it can still be turned off
+- Two older tweaks now say honestly how little they help

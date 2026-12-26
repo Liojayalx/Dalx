@@ -1,6 +1,11 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { askGemini, InvalidKeyError } from "./src/main/gemini.ts"
+import {
+  askGemini,
+  generalInstructions,
+  InvalidKeyError,
+  tweakInstructions,
+} from "./src/main/gemini.ts"
 
 const tweak = { title: "Test Tweak", description: "d", psapply: "APPLY-SCRIPT", psunapply: "UNDO" }
 const question = [{ role: "user", text: "Is it safe?" }]
@@ -17,7 +22,7 @@ test("sends the tweak's scripts and returns only the answer", async (t) => {
       },
     ],
   })
-  assert.equal(await askGemini("secret", tweak, 10, question), "Yes, it is.")
+  assert.equal(await askGemini("secret", tweakInstructions(tweak, 10), question), "Yes, it is.")
 
   const [url, options] = mock.mock.calls[0].arguments
   assert.doesNotMatch(url, /secret/)
@@ -28,7 +33,7 @@ test("sends the tweak's scripts and returns only the answer", async (t) => {
 })
 
 test("explains what went wrong", async (t) => {
-  const ask = () => askGemini("k", tweak, 10, question)
+  const ask = () => askGemini("k", tweakInstructions(tweak, 10), question)
   // copied from Google's real answer to a wrong key
   reply(t, 400, { error: { message: "API key not valid. Please pass a valid API key." } })
   await assert.rejects(ask, InvalidKeyError)
@@ -49,13 +54,22 @@ test("tries again when Google is busy", async (t) => {
     const body = { candidates: [{ content: { parts: [{ text: "ok" }] } }] }
     return new Response(JSON.stringify(status === 200 ? body : {}), { status })
   })
-  assert.equal(await askGemini("k", tweak, 10, question), "ok")
+  assert.equal(await askGemini("k", tweakInstructions(tweak, 10), question), "ok")
   assert.equal(mock.mock.callCount(), 2)
 
   reply(t, 503, {})
-  await assert.rejects(askGemini("k", tweak, 10, question), /busy/)
+  await assert.rejects(askGemini("k", tweakInstructions(tweak, 10), question), /busy/)
   t.mock.method(globalThis, "fetch", async () => {
     throw new DOMException("slow", "TimeoutError")
   })
-  await assert.rejects(askGemini("k", tweak, 10, question), /busy/)
+  await assert.rejects(askGemini("k", tweakInstructions(tweak, 10), question), /busy/)
+})
+
+test("the assistant knows the tweaks, and the PC only when that's allowed", () => {
+  const tweaks = [{ title: "Tweak A", does: "x", downside: "y", on: true }]
+  const rejected = [{ title: "Turn off Defender", why: "unsafe" }]
+  const text = generalInstructions(11, tweaks, rejected, null)
+  assert.match(text, /Tweak A \(already on\)[\s\S]*Leave alone:[\s\S]*Turn off Defender/)
+  assert.match(text, /chose not to share/)
+  assert.match(generalInstructions(11, tweaks, rejected, "RTX 4070"), /PC: RTX 4070/)
 })

@@ -8,9 +8,9 @@ interface RootDivProps {
 function RootDiv({ children, ...props }: RootDivProps): React.ReactElement {
   const [style, setStyle] = useState({
     opacity: 0,
-    transform: "translateY(90px)",
+    transform: "translateY(12px)",
     transition:
-      "opacity 0.6s cubic-bezier(0.075,0.82,0.165,1), transform 0.6s cubic-bezier(0.075,0.82,0.165,1)",
+      "opacity 0.3s cubic-bezier(0.075,0.82,0.165,1), transform 0.3s cubic-bezier(0.075,0.82,0.165,1)",
   })
 
   useEffect(() => {
@@ -26,7 +26,7 @@ function RootDiv({ children, ...props }: RootDivProps): React.ReactElement {
       setStyle((prev) => ({
         ...prev,
         opacity: 0,
-        transform: "translateY(90px)",
+        transform: "translateY(12px)",
       }))
       clearTimeout(timeout)
     }
@@ -36,8 +36,9 @@ function RootDiv({ children, ...props }: RootDivProps): React.ReactElement {
     <div
       style={{
         ...style,
-        height: "calc(100vh - 50px)",
-        overflowY: "auto",
+        flex: 1,
+        minHeight: 0,
+        overflow: "hidden auto",
       }}
       {...props}
     >

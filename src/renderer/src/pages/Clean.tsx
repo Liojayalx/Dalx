@@ -152,17 +152,9 @@ function Clean() {
   return (
     <RootDiv>
       <div className="flex flex-col gap-6">
-        <Card className="flex items-center gap-4 p-4">
-          <div className="flex items-center justify-center p-3 rounded-xl bg-teal-500/10">
-            <Icon iconNode={broom} className="text-teal-500" size={28} />
-          </div>
-          <div className="flex-1">
-            <h2 className="text-2xl font-bold text-sparkle-text mb-1">System Cleanup</h2>
-            <p className="text-sm text-sparkle-text-secondary">
-              Last cleaned: <span className="font-medium">{lastClean}</span>
-            </p>
-          </div>
-        </Card>
+        <p className="text-sm text-sparkle-text-secondary">
+          Last cleaned: <span className="font-medium">{lastClean}</span>
+        </p>
 
         <Card className="flex flex-col divide-y divide-sparkle-border p-0">
           {cleanups.map(({ id, label, description }, idx) => {

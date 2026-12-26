@@ -19,7 +19,10 @@ const themes = [
   { label: "Classic", value: "classic" },
 ]
 
+const accents = { blue: "#22b8ff", purple: "#a47bff", red: "#ff5a6e", amber: "#ff9d4f" }
+
 function Settings() {
+  const [accent, setAccent] = useState(localStorage.getItem("accent") || "blue")
   const [theme, setTheme] = useState(localStorage.getItem("theme") || "titanium")
   const [checking, setChecking] = useState(false)
   const [discordEnabled, setDiscordEnabled] = useState(true)
@@ -184,6 +187,25 @@ function Settings() {
                       </label>
                     ))}
                   </div>
+                  {theme === "titanium" && (
+                    <div role="group" aria-label="Accent color" className="flex items-center gap-3">
+                      <span className="text-sm text-sparkle-text-secondary">Accent</span>
+                      {Object.entries(accents).map(([name, color]) => (
+                        <button
+                          key={name}
+                          aria-label={`Use ${name}`}
+                          aria-pressed={accent === name}
+                          onClick={() => {
+                            localStorage.setItem("accent", name)
+                            document.body.dataset.accent = name
+                            setAccent(name)
+                          }}
+                          className={`size-7 rounded-full border-2 cursor-pointer hover:scale-110 transition-transform ${accent === name ? "border-sparkle-text" : "border-transparent"}`}
+                          style={{ background: color }}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               </SettingCard>
             </SettingSection>

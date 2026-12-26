@@ -41,7 +41,6 @@ function Services() {
 
   return (
     <Page
-      title="Services"
       about={
         list.error ??
         (list.data
@@ -119,7 +118,7 @@ function Services() {
         </Card>
       )}
       <p className="text-xs text-sparkle-text-secondary">
-        Changes to services count from the next restart. You can undo them in History.
+        Changes to services count from the next restart. You can undo them in Change history.
       </p>
     </Page>
   )

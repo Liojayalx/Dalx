@@ -33,14 +33,36 @@ const pick = (ids: unknown): LibraryTweak[] => {
 // the tweaks still work when the hardware can't be read
 const hardware = (): Promise<HardwareInfo | null> => readHardwareInfo().catch(() => null)
 
-ipcMain.handle("library:list", async () => {
-  const info = await hardware()
+const usable = async (info: HardwareInfo | null) => {
   const tweaks = all.filter((tweak) => fits(tweak, info))
   const states = await engine.read(tweaks)
-  const usable = tweaks
+  return tweaks
     .map((tweak, i) => ({ ...tweak, on: isOn(tweak, states[i]) }))
-    .filter((tweak) => tweak.on !== null)
-  return { tweaks: usable, rejected: data.rejected, profiles: profiles(usable, info) }
+    .filter((tweak): tweak is LibraryTweak & { on: boolean } => tweak.on !== null)
+}
+
+/** What the AI assistant may know. Serial numbers and names of the user aren't in any of it. */
+export async function assistantFacts(withSpecs: boolean) {
+  const info = await hardware()
+  const tweaks = await usable(info).catch(() => all.map((tweak) => ({ ...tweak, on: false })))
+  const specs =
+    withSpecs && info
+      ? [
+          `${info.windows}, ${info.laptop ? "laptop" : "desktop"}`,
+          `CPU ${info.cpu.name}`,
+          `graphics ${info.gpus.map((g) => g.name).join(" and ")}`,
+          `memory ${info.memory.map((m) => `${Math.round((m.size ?? 0) / 1024 ** 3)} GB at ${m.speed} MT/s`).join(" + ")}`,
+          `drives ${info.disks.map((d) => `${d.name} (${d.type})`).join(", ")}`,
+          `screens ${info.displays.map((d) => `${d.width}x${d.height} at ${d.hz} Hz of ${d.maxHz}`).join(", ")}`,
+        ].join("; ")
+      : null
+  return { tweaks, rejected: data.rejected, specs }
+}
+
+ipcMain.handle("library:list", async () => {
+  const info = await hardware()
+  const tweaks = await usable(info)
+  return { tweaks, rejected: data.rejected, profiles: profiles(tweaks, info) }
 })
 ipcMain.handle("library:apply", (_event, { ids, label }) => engine.apply(pick(ids), String(label)))
 ipcMain.handle("library:undo", (_event, ids) => engine.undo(pick(ids)))

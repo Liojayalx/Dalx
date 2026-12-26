@@ -92,7 +92,6 @@ function Games() {
 
   return (
     <Page
-      title="Games"
       about={
         mode?.playing
           ? `Playing ${mode.playing}.`
@@ -101,7 +100,7 @@ function Games() {
     >
       <Section
         title="Game mode"
-        about="While a game is open: the High performance power plan (not on battery), and browsers and cloud sync step back. When the game closes, everything goes back. The game itself is never touched, so anti-cheat has nothing to complain about."
+        about="While a game is open: the High performance power plan (not on battery), and browsers and cloud sync step back. When the game closes, everything goes back. The game itself is never touched."
         action={
           <Toggle
             aria-label="Game mode"

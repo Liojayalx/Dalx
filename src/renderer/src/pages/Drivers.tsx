@@ -44,7 +44,6 @@ function Drivers() {
 
   return (
     <Page
-      title="Drivers"
       about={error ?? (data ? `${data.length} drivers installed.` : "Reading your drivers...")}
       actions={
         <Button variant="outline" className="gap-2" onClick={backup} disabled={saving}>

@@ -46,10 +46,7 @@ function Network() {
   const rise = speed?.idle != null && Math.max(speed.busyDown ?? 0, speed.busyUp ?? 0) - speed.idle
 
   return (
-    <Page
-      title="Network"
-      about="Find out where lag comes from. These tests only measure and change nothing."
-    >
+    <Page about="Find out where lag comes from. These tests only measure and change nothing.">
       <Section
         title="Connection check"
         about={pings ? verdict(pings) : "Ping, jitter and lost data for 10 seconds."}

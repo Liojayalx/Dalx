@@ -96,7 +96,7 @@ jobs:
         run: |
           $env:ELECTRON_ENABLE_LOGGING = "1"
           Start-Process (Get-Item dist/*-setup.exe) /S -Wait
-          $exe = (Get-Item "$env:LOCALAPPDATA/Programs/*/nexus-x.exe").FullName
+          for ($i = 0; $i -lt 30 -and -not $exe; $i++) { Start-Sleep 2; $exe = (Get-Item "$env:LOCALAPPDATA/Programs/*/nexus-x.exe" -ErrorAction SilentlyContinue).FullName }
           Get-Item $exe, "$(Split-Path $exe)/resources/app-update.yml", "$([Environment]::GetFolderPath('Desktop'))/NEXUS X.lnk"
           $app = Start-Process $exe -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt
           $null = $app.Handle # keeps the exit code readable

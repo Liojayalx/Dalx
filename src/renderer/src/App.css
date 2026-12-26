@@ -1,10 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap")
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira:ital,wght@0,500;0,600;0,700;1,800&display=swap")
 layer(base);
 
 @import "tailwindcss";
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  --font-display: "Saira", "Inter", "Segoe UI", sans-serif;
   --color-sparkle-old-primary: #01e5ff;
   --color-sparkle-primary: var(--color-primary);
   --color-sparkle-text: var(--color-text);
@@ -141,26 +142,31 @@ layer(base);
     --color-sparkle-accent: #2e394b;
   }
   .titanium {
-    --color-sparkle-bg: #080b0e;
-    --color-sparkle-text: #dce5eb;
-    --color-sparkle-text-dark: #c3ced6;
-    --color-sparkle-text-darker: #a9b7c0;
-    --color-sparkle-text-secondary: #94a5af;
-    --color-sparkle-text-muted: #4d5c66;
-    --color-sparkle-card: #182027;
-    --color-sparkle-border: #3d4b55;
-    --color-sparkle-border-secondary: #2b363e;
-    --color-sparkle-primary: #58caff;
-    --color-sparkle-secondary: #65717a;
-    --color-sparkle-accent: #2a353d;
+    --color-sparkle-bg: #05080d;
+    --color-sparkle-text: #edf3fa;
+    --color-sparkle-text-dark: #d3dde8;
+    --color-sparkle-text-darker: #b4c2d0;
+    --color-sparkle-text-secondary: #8d9fb3;
+    --color-sparkle-text-muted: #44566a;
+    --color-sparkle-card: #0b121b;
+    --color-sparkle-border: #1c2a3a;
+    --color-sparkle-border-secondary: #26384c;
+    --color-sparkle-primary: #22b8ff;
+    --color-sparkle-secondary: #2f7fd6;
+    --color-sparkle-accent: #14202e;
   }
   .titanium[data-accent="red"] {
     --color-sparkle-primary: #ff5a6e;
+  }
+  .titanium[data-accent="purple"] {
+    --color-sparkle-primary: #a47bff;
   }
   .titanium[data-accent="amber"] {
     --color-sparkle-primary: #ff9d4f;
   }
   .Toastify__toast {
+    font-family: inherit !important;
+    font-size: 14px;
     background-color: var(--color-sparkle-card) !important;
     border: 1px solid var(--color-sparkle-border) !important;
     color: var(--color-sparkle-text) !important;
@@ -173,7 +179,7 @@ layer(base);
 
 @layer base {
   html {
-    font-family: "Poppins", sans-serif;
+    font-family: "Inter", "Segoe UI", sans-serif;
   }
 }
 @layer utilities {
@@ -182,40 +188,99 @@ layer(base);
   }
 }
 
-.recharts-line path {
-  stroke: var(--color-sparkle-primary);
-}
-
 button:focus {
   outline: none !important;
   box-shadow: none !important;
 }
 
 body {
-  scrollbar-color: var(--color-sparkle-primary) var(--color-sparkle-bg);
+  scrollbar-color: var(--color-sparkle-border-secondary) transparent;
+  scrollbar-width: thin;
 }
 
-/* brushed metal for the Titanium theme; outside the layers so it wins over the utility classes */
+* {
+  scrollbar-width: inherit;
+}
+
+.page-icon {
+  display: grid;
+  place-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  color: var(--color-sparkle-primary);
+  border: 1px solid var(--color-sparkle-border-secondary);
+  background: color-mix(in srgb, var(--color-sparkle-primary) 10%, var(--color-sparkle-card));
+}
+.nav-panel {
+  background: var(--color-sparkle-card);
+}
+.nav-active {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-sparkle-primary) 24%, transparent),
+    color-mix(in srgb, var(--color-sparkle-primary) 4%, transparent)
+  );
+}
+/* the picture of the chip is blue; this turns it into the chosen colour */
+[data-accent="red"] .accent-art {
+  filter: hue-rotate(150deg);
+}
+[data-accent="purple"] .accent-art {
+  filter: hue-rotate(60deg);
+}
+[data-accent="amber"] .accent-art {
+  filter: hue-rotate(185deg);
+}
+
+/* the Titanium look; outside the layers so it wins over the utility classes */
+.titanium {
+  --glow: color-mix(in srgb, var(--color-sparkle-primary) 30%, transparent);
+}
+.titanium .app-shell {
+  background:
+    radial-gradient(
+      900px 420px at 72% -12%,
+      color-mix(in srgb, var(--color-sparkle-primary) 13%, transparent),
+      transparent
+    ),
+    var(--color-sparkle-bg);
+}
+.titanium .nav-panel {
+  background:
+    linear-gradient(
+        118deg,
+        transparent 56%,
+        color-mix(in srgb, var(--color-sparkle-primary) 16%, transparent) 64%,
+        transparent 71%
+      )
+      0 100% / 100% 45% no-repeat,
+    linear-gradient(#0d1621, #080d14);
+}
 .titanium .metal-panel {
-  background: linear-gradient(145deg, #263139, #10171c);
-  border-color: #566671;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 3px #11171b;
+  background: linear-gradient(180deg, #0e1722, #0a1018);
+  border-radius: 12px;
 }
 .titanium .metal-panel:hover {
-  border-color: #7d8f9b;
+  border-color: var(--color-sparkle-border-secondary);
 }
 .titanium .metal-button {
-  background: linear-gradient(#424d55, #171e24);
-  border: 1px solid #65717a;
-  border-radius: 5px;
+  background: linear-gradient(#152130, #0f1824);
+  border: 1px solid var(--color-sparkle-border-secondary);
   color: var(--color-sparkle-text);
-  box-shadow: 0 3px #050709;
 }
-.titanium .metal-button:hover {
-  color: var(--color-sparkle-primary);
+.titanium .metal-button:hover,
+.titanium .metal-button:focus-visible {
   border-color: var(--color-sparkle-primary);
 }
 .titanium .bg-sparkle-primary.text-white {
-  color: #071018; /* white is unreadable on the bright accent colours */
+  color: #04121d; /* white is unreadable on the bright accent colours */
+}
+.titanium button.bg-sparkle-primary {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-sparkle-primary) 84%, white),
+    var(--color-sparkle-primary)
+  );
+  box-shadow: 0 4px 18px -6px var(--glow);
 }

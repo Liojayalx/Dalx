@@ -84,7 +84,6 @@ function Repair() {
 
   return (
     <Page
-      title="Repair"
       about="Find out what's wrong with Windows and fix it. You're asked before anything changes."
       actions={
         <Button variant="secondary" onClick={() => navigate("/utilities")}>

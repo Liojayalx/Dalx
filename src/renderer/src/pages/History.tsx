@@ -46,7 +46,7 @@ function History() {
   else if (data) about = "Nothing has been changed yet."
 
   return (
-    <Page title="History" about={about}>
+    <Page about={about}>
       {data?.map((session) => {
         const left = session.changes.some((c) => !c.undone)
         return (

@@ -22,6 +22,11 @@ import Services from "./pages/Services"
 import Drivers from "./pages/Drivers"
 import Repair from "./pages/Repair"
 import History from "./pages/History"
+import Ai from "./pages/Ai"
+import Optimizer from "./pages/Optimizer"
+import Tools from "./pages/Tools"
+import Telemetry from "./pages/Telemetry"
+import PageHeader from "./components/pageheader"
 import FirstTime from "./components/firsttime"
 import UpdateManager from "./components/updatemanager"
 
@@ -85,14 +90,15 @@ function App() {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-sparkle-bg text-sparkle-text overflow-hidden">
+    <div className="app-shell flex flex-col h-screen bg-sparkle-bg text-sparkle-text overflow-hidden">
       <FirstTime />
-      <TitleBar onToggleSidebar={toggleSidebar} sidebarCollapsed={sidebarCollapsed} />
+      <TitleBar onToggleSidebar={toggleSidebar} />
       <Nav collapsed={sidebarCollapsed} />
-      <div className="flex flex-1 pt-[50px] relative">
+      <div className="flex flex-1 min-h-0 pt-[54px]">
         <main
-          className={`flex-1 p-6 rounded-tl-2xl border-t border-l border-sparkle-border transition-all duration-300 ease-in-out ${sidebarCollapsed ? "ml-16" : "ml-52"}`}
+          className={`flex-1 min-w-0 flex flex-col px-5 pb-3 pt-1 transition-[margin] duration-300 ${sidebarCollapsed ? "ml-[68px]" : "ml-[220px]"}`}
         >
+          <PageHeader />
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/tweaks" element={<Tweaks />} />
@@ -112,6 +118,10 @@ function App() {
             <Route path="/drivers" element={<Drivers />} />
             <Route path="/repair" element={<Repair />} />
             <Route path="/history" element={<History />} />
+            <Route path="/ai" element={<Ai />} />
+            <Route path="/optimizer" element={<Optimizer />} />
+            <Route path="/tools" element={<Tools />} />
+            <Route path="/telemetry" element={<Telemetry />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

@@ -8,7 +8,14 @@ import { exec } from "child_process"
 import { logo } from "./index"
 import { executePowerShell } from "./powershell"
 import { windowsVersion } from "./system"
-import { askGemini, InvalidKeyError, Message } from "./gemini"
+import {
+  askGemini,
+  generalInstructions,
+  InvalidKeyError,
+  type Message,
+  tweakInstructions,
+} from "./gemini"
+import { assistantFacts } from "./library"
 import si from "systeminformation"
 import log from "electron-log"
 
@@ -286,12 +293,22 @@ export const setupTweaksHandlers = (): void => {
 
   ipcMain.handle(
     "ai:ask",
-    async (_event: IpcMainInvokeEvent, payload: { name: string; messages: Message[] }) => {
-      const tweak = (await loadTweaks()).find((t) => t.name === payload.name)
-      if (!tweak) throw new Error(`Tweak not found: ${payload.name}`)
+    async (
+      _event: IpcMainInvokeEvent,
+      payload: { name?: string; specs?: boolean; messages: Message[] },
+    ) => {
+      let instructions: string
+      if (payload.name) {
+        const tweak = (await loadTweaks()).find((t) => t.name === payload.name)
+        if (!tweak) throw new Error(`Tweak not found: ${payload.name}`)
+        instructions = tweakInstructions(tweak, windowsVersion())
+      } else {
+        const { tweaks, rejected, specs } = await assistantFacts(!!payload.specs)
+        instructions = generalInstructions(windowsVersion(), tweaks, rejected, specs)
+      }
       const key = safeStorage.decryptString(Buffer.from(String(store.get("gemini-key")), "base64"))
       try {
-        return await askGemini(key, tweak, windowsVersion(), payload.messages)
+        return await askGemini(key, instructions, payload.messages)
       } catch (error) {
         if (error instanceof InvalidKeyError) store.delete("gemini-key")
         throw error

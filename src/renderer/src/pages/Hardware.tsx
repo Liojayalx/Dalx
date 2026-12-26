@@ -29,7 +29,6 @@ function Hardware() {
 
   return (
     <Page
-      title="Hardware"
       about={about}
       actions={
         <Button variant="outline" className="gap-2" onClick={() => reload(true)} disabled={loading}>

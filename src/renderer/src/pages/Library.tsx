@@ -1,58 +1,12 @@
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
-import { ChevronDown, Download, History, Upload } from "lucide-react"
-import { Page, reason, report, Search, Tabs, Tag, useLoad } from "@/components/page"
+import { ChevronDown, Download, Upload } from "lucide-react"
+import { Page, Search, Tabs, Tag } from "@/components/page"
 import Button from "@/components/ui/button"
 import Card from "@/components/ui/Card"
-import Modal from "@/components/ui/modal"
 import Toggle from "@/components/ui/Toggle"
-import { invoke } from "@/lib/electron"
-import useRestartStore from "@/store/restartState"
-
-interface Op {
-  type: string
-  path?: string
-  name: string
-  value: string | number | boolean
-}
-interface Source {
-  repo: string
-  file: string
-}
-interface LibraryTweak {
-  id: string
-  title: string
-  category: string
-  does: string
-  downside: string
-  verdict: "proven" | "situational" | "preference"
-  after: "none" | "explorer" | "signout" | "restart"
-  risk: "low" | "medium"
-  ops: Op[]
-  sources: Source[]
-  projects: number
-  on: boolean
-}
-interface Rejected {
-  title: string
-  why: string
-  category: string
-  verdict: string
-  sources: Source[]
-  projects: number
-}
-interface Profile {
-  id: string
-  name: string
-  about: string
-  tweaks: string[]
-}
-interface Data {
-  tweaks: LibraryTweak[]
-  rejected: Rejected[]
-  profiles: Profile[]
-}
+import { type Op, type Source, useLibrary } from "@/lib/library"
 
 const verdicts = {
   proven: { label: "Does what it says", tone: "good" },
@@ -99,56 +53,20 @@ function Sources({ sources, projects }: { sources: Source[]; projects: number })
 const OFF_LIMITS = "Not worth it"
 
 function Library() {
-  const { data, error, loading, reload } = useLoad<Data>("library:list")
+  const { data, tweaks, error, loading, busy, change } = useLibrary()
   const [tab, setTab] = useState("All")
   const [search, setSearch] = useState("")
-  const [open, setOpen] = useState<string | null>(null)
-  const [preview, setPreview] = useState<Profile | null>(null)
-  const [skipped, setSkipped] = useState<string[]>([])
-  const [busy, setBusy] = useState(false)
-  const setNeedsRestart = useRestartStore((state) => state.setNeedsRestart)
+  const [open, setOpen] = useState<string | null>(useLocation().state?.open ?? null)
   const navigate = useNavigate()
-
-  const tweaks = data?.tweaks ?? []
-  const change = async (ids: string[], on: boolean, label: string) => {
-    setBusy(true)
-    try {
-      const result = on
-        ? await invoke({ channel: "library:apply", payload: { ids, label } })
-        : await invoke({ channel: "library:undo", payload: ids })
-      report(result, on ? "on" : "put back")
-      const changed = tweaks.filter((t) => ids.includes(t.id) && result.done.includes(t.title))
-      if (changed.some((t) => t.after === "restart")) setNeedsRestart(true)
-      else if (changed.some((t) => t.after === "signout")) toast.info("Sign out to see the change")
-      else if (changed.some((t) => t.after === "explorer")) {
-        toast.info(
-          <button
-            className="cursor-pointer text-left"
-            onClick={() =>
-              invoke({
-                channel: "run-powershell",
-                payload: { script: "Stop-Process -Name explorer -Force", name: "restart-explorer" },
-              })
-            }
-          >
-            Click here to restart File Explorer and see the change. Open folders will close.
-          </button>,
-        )
-      }
-      await reload()
-    } catch (err) {
-      toast.error(reason(err))
-    } finally {
-      setBusy(false)
-    }
-  }
 
   const importFile = async (file?: File) => {
     if (!file) return
     try {
       const { tweaks: ids } = JSON.parse(await file.text())
       const known = tweaks.filter((t) => ids.includes(t.id)).map((t) => t.id)
-      openPreview({ id: "file", name: file.name, about: "Tweaks from your file.", tweaks: known })
+      navigate("/optimizer", {
+        state: { id: "file", name: file.name, about: "The tweaks from your file.", tweaks: known },
+      })
     } catch {
       toast.error("That file isn't a NEXUS X tweak list")
     }
@@ -165,11 +83,6 @@ function Library() {
     URL.revokeObjectURL(link.href)
   }
 
-  const openPreview = (profile: Profile) => {
-    setSkipped([])
-    setPreview(profile)
-  }
-
   const words = search.toLowerCase()
   const found = (text: string) => text.toLowerCase().includes(words)
   const shown = tweaks.filter(
@@ -177,18 +90,15 @@ function Library() {
       (tab === "All" || t.category === tab || (tab === "On" && t.on)) && found(t.title + t.does),
   )
   const rejected = (data?.rejected ?? []).filter((r) => found(r.title + r.why))
-  const todo = tweaks.filter((t) => preview?.tweaks.includes(t.id) && !t.on)
-  const chosen = todo.filter((t) => !skipped.includes(t.id))
 
   let about = "Reading your settings..."
   if (error) about = `That didn't work: ${error}`
   else if (data) {
-    about = `${tweaks.length} tweaks for this PC, ${tweaks.filter((t) => t.on).length} on. Each one is checked and can be undone.`
+    about = `${tweaks.length} tweaks for this PC, ${tweaks.filter((t) => t.on).length} on.`
   }
 
   return (
     <Page
-      title="Tweak Library"
       about={about}
       actions={
         <>
@@ -207,28 +117,11 @@ function Library() {
               }}
             />
           </label>
-          <Button variant="outline" className="gap-2" onClick={() => navigate("/history")}>
-            <History size={16} /> History
-          </Button>
         </>
       }
     >
       {data && (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3">
-            {data.profiles.map((p) => {
-              const left = tweaks.filter((t) => p.tweaks.includes(t.id) && !t.on).length
-              return (
-                <Card key={p.id} className="p-4 flex flex-col gap-2">
-                  <h2 className="font-semibold text-sparkle-text">{p.name}</h2>
-                  <p className="text-xs text-sparkle-text-secondary flex-1">{p.about}</p>
-                  <Button variant="outline" disabled={!left || busy} onClick={() => openPreview(p)}>
-                    {left ? `See ${left} ${left === 1 ? "change" : "changes"}` : "All on"}
-                  </Button>
-                </Card>
-              )
-            })}
-          </div>
           <Search value={search} onChange={setSearch} label="Search the library" />
           <Tabs
             tabs={["All", "On", ...new Set(tweaks.map((t) => t.category)), OFF_LIMITS]}
@@ -314,64 +207,6 @@ function Library() {
           </div>
         </Card>
       )}
-
-      <Modal open={!!preview} onClose={() => setPreview(null)}>
-        {preview && (
-          <div
-            role="dialog"
-            aria-label={preview.name}
-            className="bg-sparkle-card p-6 rounded-2xl border border-sparkle-border w-[90vw] max-w-xl"
-          >
-            <h2 className="text-lg font-semibold text-sparkle-text">{preview.name}</h2>
-            <p className="text-sm text-sparkle-text-secondary">
-              {todo.length
-                ? "This is everything that will change. Untick what you don't want."
-                : "Everything in it is already on."}
-            </p>
-            <div className="my-4 max-h-[50vh] overflow-y-auto divide-y divide-sparkle-border">
-              {todo.map((t) => (
-                <label key={t.id} className="flex items-start gap-3 py-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="mt-1 accent-(--color-sparkle-primary)"
-                    checked={!skipped.includes(t.id)}
-                    onChange={(e) =>
-                      setSkipped(
-                        e.target.checked ? skipped.filter((id) => id !== t.id) : [...skipped, t.id],
-                      )
-                    }
-                  />
-                  <span className="text-sm">
-                    <span className="block text-sparkle-text">{t.title}</span>
-                    <span className="block text-xs text-sparkle-text-secondary">
-                      {t.downside}
-                      {t.after === "restart" && " Needs a restart."}
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </div>
-            <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setPreview(null)}>
-                Cancel
-              </Button>
-              <Button
-                disabled={!chosen.length}
-                onClick={() => {
-                  setPreview(null)
-                  change(
-                    chosen.map((t) => t.id),
-                    true,
-                    `${preview.name} profile`,
-                  )
-                }}
-              >
-                Turn on {chosen.length}
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
     </Page>
   )
 }

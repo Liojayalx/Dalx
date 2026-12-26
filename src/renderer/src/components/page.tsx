@@ -54,29 +54,27 @@ export function report(
   if (!done.length && !failed.length) toast.info("Nothing to change")
 }
 
+/** The title comes from lib/sections; `about` says what this page found. */
 export function Page({
-  title,
   about,
   actions,
   children,
 }: {
-  title: string
-  about: React.ReactNode
+  about?: React.ReactNode
   actions?: React.ReactNode
   children: React.ReactNode
 }): React.ReactElement {
   return (
     <RootDiv>
-      <div className="max-w-[1800px] mx-auto space-y-4 pb-4">
-        <Card className="flex items-center justify-between gap-4 p-5">
-          <div>
-            <h1 className="text-2xl font-bold text-sparkle-text">{title}</h1>
+      <div className="max-w-[1800px] mx-auto space-y-3 pb-1">
+        {(about || actions) && (
+          <div className="flex flex-wrap items-center justify-between gap-3 min-h-9">
             <p role="status" className="text-sm text-sparkle-text-secondary">
               {about}
             </p>
+            <div className="flex gap-2 shrink-0">{actions}</div>
           </div>
-          <div className="flex gap-2 shrink-0">{actions}</div>
-        </Card>
+        )}
         {children}
       </div>
     </RootDiv>
@@ -98,7 +96,7 @@ export function Section({
     <Card className="p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="font-semibold text-sparkle-text">{title}</h2>
+          <h2 className="font-display font-semibold tracking-wide text-sparkle-text">{title}</h2>
           {about && <p className="text-sm text-sparkle-text-secondary">{about}</p>}
         </div>
         {action}
@@ -141,12 +139,14 @@ export function Tag({
 }): React.ReactElement {
   const tones = {
     "": "border-sparkle-border-secondary text-sparkle-text-secondary",
-    good: "border-green-500/50 text-green-500",
-    warn: "border-amber-500/50 text-amber-500",
-    bad: "border-red-500/50 text-red-500",
+    good: "border-green-500/40 bg-green-500/10 text-green-500",
+    warn: "border-amber-500/40 bg-amber-500/10 text-amber-500",
+    bad: "border-red-500/40 bg-red-500/10 text-red-500",
   }
   return (
-    <span className={`text-xs px-2 py-0.5 rounded-full border whitespace-nowrap ${tones[tone]}`}>
+    <span
+      className={`text-[11px] font-medium px-2 py-0.5 rounded-md border whitespace-nowrap ${tones[tone]}`}
+    >
       {children}
     </span>
   )
@@ -189,7 +189,7 @@ export function Tabs({
           key={tab}
           aria-pressed={tab === active}
           onClick={() => onChange(tab)}
-          className={`px-3 py-1.5 rounded-lg text-sm border cursor-pointer ${tab === active ? "bg-sparkle-primary border-sparkle-primary text-sparkle-bg font-medium" : "bg-sparkle-card border-sparkle-border text-sparkle-text-secondary hover:text-sparkle-text"}`}
+          className={`px-3.5 py-1.5 rounded-lg text-[13px] font-medium border cursor-pointer transition-colors focus-visible:border-sparkle-text! ${tab === active ? "tab-active bg-sparkle-primary border-sparkle-primary text-white" : "bg-sparkle-card border-sparkle-border text-sparkle-text-secondary hover:text-sparkle-text"}`}
         >
           {tab}
         </button>

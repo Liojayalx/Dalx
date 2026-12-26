@@ -8,7 +8,7 @@ export interface Message {
 
 export class InvalidKeyError extends Error {}
 
-const instructions = (tweak: Record<string, any>, windows: number): string => `
+export const tweakInstructions = (tweak: Record<string, any>, windows: number): string => `
 You answer questions about one tweak in NEXUS X, an app that changes Windows settings.
 The user runs Windows ${windows} and is not a programmer.
 
@@ -31,14 +31,44 @@ ${tweak.psapply || "(none, it runs a separate program)"}
 Script that turns it off:
 ${tweak.psunapply || "(none)"}`
 
+interface Suggestion {
+  title: string
+  does: string
+  downside: string
+  on: boolean
+}
+
+export const generalInstructions = (
+  windows: number,
+  tweaks: Suggestion[],
+  rejected: { title: string; why: string }[],
+  specs: string | null,
+): string => `
+You are the assistant in NEXUS X, an app that tunes Windows. You answer questions about Windows, PC hardware, games and
+the tweaks in this app. The user runs Windows ${windows} and is not a programmer.
+
+- When a tweak from the list fits, name it with its exact title in English, so the app can show a button for it.
+- Only suggest tweaks from the list. Never suggest anything from the "leave alone" list, or turning off security.
+- Be honest: most tweaks don't raise FPS. Never invent settings, readings or performance numbers.
+- You can't see or change anything on the PC beyond what's written here.
+- Politely turn down questions that have nothing to do with computers or games.
+- Keep it short, in plain words, in the language of the question. Plain text only, no Markdown.
+
+PC: ${specs ?? "the user chose not to share it, so ask when it matters"}
+
+Tweaks in the app:
+${tweaks.map((t) => `- ${t.title}${t.on ? " (already on)" : ""}: ${t.does} Downside: ${t.downside}`).join("\n")}
+
+Leave alone:
+${rejected.map((r) => `- ${r.title}: ${r.why}`).join("\n")}`
+
 export async function askGemini(
   key: string,
-  tweak: Record<string, any>,
-  windows: number,
+  instructions: string,
   messages: Message[],
 ): Promise<string> {
   const request = JSON.stringify({
-    systemInstruction: { parts: [{ text: instructions(tweak, windows) }] },
+    systemInstruction: { parts: [{ text: instructions }] },
     contents: messages.map(({ role, text }) => ({ role, parts: [{ text }] })),
   })
   let response: Response | undefined

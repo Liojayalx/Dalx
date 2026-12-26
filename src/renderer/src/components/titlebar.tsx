@@ -1,52 +1,53 @@
 import { Menu, Minus, Square, X } from "lucide-react"
 import { close, minimize, toggleMaximize } from "../lib/electron"
-import logo from "../../../../resources/nexus-x.png"
+import info from "../../../../package.json"
+import Wordmark from "./wordmark"
 
-interface TitleBarProps {
-  onToggleSidebar: () => void
-  sidebarCollapsed: boolean
-}
+const windowButton =
+  "h-[50px] w-12 inline-flex items-center justify-center text-sparkle-text-secondary transition-colors"
 
-function TitleBar({
-  onToggleSidebar,
-  sidebarCollapsed: _sidebarCollapsed,
-}: TitleBarProps): React.ReactElement {
+function TitleBar({ onToggleSidebar }: { onToggleSidebar: () => void }): React.ReactElement {
   return (
     <div
       style={{ WebkitAppRegion: "drag" } as any}
-      className="h-[50px] fixed top-0 left-0 right-0 flex justify-between items-center pl-4 bg-sparkle-bg z-50"
+      className="h-[50px] fixed top-0 left-0 right-0 flex justify-between items-center pl-4 z-50"
     >
-      <div className="flex items-center gap-3 h-full pr-4">
+      <div className="flex items-center gap-3 h-full">
         <button
           onClick={onToggleSidebar}
-          className="h-7 w-7 inline-flex items-center justify-center text-sparkle-text-secondary hover:bg-sparkle-accent transition-colors rounded"
+          aria-label="Show or hide the menu"
+          className="h-8 w-8 inline-flex items-center justify-center text-sparkle-text-secondary hover:text-sparkle-text hover:bg-sparkle-accent transition-colors rounded-md cursor-pointer"
           style={{ WebkitAppRegion: "no-drag" } as any}
         >
-          <Menu size={16} />
+          <Menu size={17} />
         </button>
-        <img src={logo} alt="NEXUS X" className="h-5 w-5" />
-        <span className="text-sparkle-text text-sm font-medium">NEXUS X</span>
-        <div className="bg-sparkle-card border border-sparkle-border-secondary p-1 rounded-xl w-16 text-center text-sm text-sparkle-text">
-          Beta
-        </div>
+        <Wordmark className="text-[22px]" />
+        <span className="font-display text-sm tracking-[0.28em] text-sparkle-text-secondary">
+          TITANIUM
+        </span>
+        <span className="text-[11px] px-2 py-0.5 rounded-md border border-sparkle-border text-sparkle-text-secondary">
+          v{info.version}
+        </span>
       </div>
-
       <div className="flex" style={{ WebkitAppRegion: "no-drag" } as any}>
         <button
           onClick={minimize}
-          className="h-[50px] w-12 inline-flex items-center justify-center text-sparkle-text-secondary hover:bg-sparkle-accent transition-colors"
+          aria-label="Minimize"
+          className={`${windowButton} hover:bg-sparkle-accent`}
         >
           <Minus size={16} />
         </button>
         <button
           onClick={toggleMaximize}
-          className="h-[50px] w-12 inline-flex items-center justify-center text-sparkle-text-secondary hover:bg-sparkle-accent transition-colors"
+          aria-label="Maximize"
+          className={`${windowButton} hover:bg-sparkle-accent`}
         >
-          <Square size={14} />
+          <Square size={13} />
         </button>
         <button
           onClick={close}
-          className="h-[50px] w-12 inline-flex items-center justify-center text-sparkle-text-secondary hover:bg-red-600 hover:text-white transition-colors"
+          aria-label="Close"
+          className={`${windowButton} hover:bg-red-600 hover:text-white`}
         >
           <X size={16} />
         </button>

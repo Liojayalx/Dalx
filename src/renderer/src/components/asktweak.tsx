@@ -1,73 +1,23 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import { Send } from "lucide-react"
-import log from "electron-log/renderer"
 import Button from "@/components/ui/button"
 import Modal from "@/components/ui/modal"
 import { Input } from "@/components/ui/input"
-import { invoke } from "@/lib/electron"
+import KeyForm from "@/components/keyform"
+import { useChat } from "@/lib/usechat"
 import { Tweak } from "@/types/index"
-
-interface Message {
-  role: "user" | "model"
-  text: string
-}
 
 const suggestions = ["What does this do?", "Is it safe?", "Will I notice a difference?"]
 
 export default function AskTweak({ tweak, onClose }: { tweak: Tweak; onClose: () => void }) {
-  const [hasKey, setHasKey] = useState<boolean | null>(null)
-  const [key, setKey] = useState("")
-  const [question, setQuestion] = useState("")
-  const [messages, setMessages] = useState<Message[]>([])
-  const [waiting, setWaiting] = useState(false)
-  const [error, setError] = useState("")
+  const { hasKey, saveKey, messages, question, setQuestion, waiting, error, ask } = useChat({
+    name: tweak.name,
+  })
   const end = useRef<HTMLDivElement>(null)
-
-  const checkKey = async () => setHasKey(await invoke({ channel: "ai:has-key" }))
-
-  useEffect(() => {
-    checkKey()
-  }, [])
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" })
   }, [messages, waiting, error])
-
-  const saveKey = async (value: string) => {
-    setError("")
-    try {
-      await invoke({ channel: "ai:set-key", payload: value })
-      setKey("")
-      await checkKey()
-    } catch (err) {
-      setError("Couldn't save the key. See logs in Settings.")
-      log.error("Failed to save the Gemini key:", err)
-    }
-  }
-
-  const ask = async (text: string) => {
-    if (!text.trim() || waiting) return
-    const next: Message[] = [...messages, { role: "user", text: text.trim() }]
-    setMessages(next)
-    setQuestion("")
-    setError("")
-    setWaiting(true)
-    try {
-      const answer = await invoke({
-        channel: "ai:ask",
-        payload: { name: tweak.name, messages: next },
-      })
-      setMessages([...next, { role: "model", text: answer }])
-    } catch (err) {
-      setMessages(messages)
-      setQuestion(text)
-      // Electron puts "Error invoking remote method 'ai:ask': Error: " in front
-      setError(String(err).replace(/^.*?'ai:ask': (\w*Error: )?/, ""))
-      await checkKey()
-    } finally {
-      setWaiting(false)
-    }
-  }
 
   return (
     <Modal open onClose={onClose}>
@@ -80,41 +30,11 @@ export default function AskTweak({ tweak, onClose }: { tweak: Tweak; onClose: ()
         </p>
 
         {hasKey === false && (
-          <form
-            className="space-y-3"
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (key.trim()) saveKey(key.trim())
-            }}
-          >
-            <p className="text-sm text-sparkle-text-secondary">
-              You need your own Gemini API key, which is free to create. Sign in to{" "}
-              <a
-                href="https://aistudio.google.com/apikey"
-                target="_blank"
-                rel="noreferrer"
-                className="text-sparkle-primary underline"
-              >
-                Google AI Studio
-              </a>
-              , create a key and paste it here. It&apos;s stored encrypted on this PC.
-            </p>
-            <Input
-              type="password"
-              aria-label="Gemini API key"
-              placeholder="Paste your API key"
-              value={key}
-              onChange={(e) => setKey(e.target.value)}
-            />
-            <div className="flex justify-end gap-3">
-              <Button type="button" variant="secondary" onClick={onClose}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={!key.trim()}>
-                Save key
-              </Button>
-            </div>
-          </form>
+          <KeyForm onSave={saveKey}>
+            <Button type="button" variant="secondary" onClick={onClose}>
+              Cancel
+            </Button>
+          </KeyForm>
         )}
 
         {hasKey && (
