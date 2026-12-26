@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.27.0 (not released)
+## 2.27.0 (December 26, 2026)
 
 ### New
 
