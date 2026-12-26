@@ -51,7 +51,10 @@ ConvertTo-Json -Compress @{
 }`
 
 export async function readHardware(): Promise<Hardware> {
-  const read = JSON.parse(await runCommand(HARDWARE))
+  // PowerShell 5 writes a missing value as {}
+  const read = JSON.parse(await runCommand(HARDWARE), (key, value) =>
+    key && typeof value === "object" ? null : value,
+  )
   return { ...read, gpuLoad: read.gpuLoad === null ? null : Math.min(100, read.gpuLoad) }
 }
 

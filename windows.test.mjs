@@ -236,6 +236,9 @@ test("the dashboard reads this PC", async () => {
   const hardware = await readHardware()
   console.log(hardware)
   assert.match(hardware.powerPlan, /381b4222/i)
+  for (const [name, value] of Object.entries(hardware)) {
+    assert.ok(value === null || typeof value !== "object", `${name} is not a plain value`)
+  }
   assert.ok(hardware.cpuMhz > 500 && hardware.cpuMhz < 10000)
   assert.ok(hardware.download >= 0 && hardware.upload >= 0)
 })
