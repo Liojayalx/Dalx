@@ -39,14 +39,13 @@ async function startDiscordRPC(): Promise<boolean> {
         rpcClient!
           .setActivity({
             details: "Optimizing your PC",
-            state: `Running Sparkle v${jsonData.version || "2"}`,
+            state: `Running NEXUS X v${jsonData.version || "2"}`,
             buttons: [
-              // keep this as parcoil incase of the domain going down
-              { label: "Download Sparkle", url: "https://parcoil.com/sparkle" },
+              { label: "Download NEXUS X", url: "https://github.com/Liojayalx/Dalx" },
               { label: "Join Discord", url: "https://discord.com/invite/En5YJYWj3Z" },
             ],
             largeImageKey: "sparklelogo",
-            largeImageText: "Sparkle Optimizer",
+            largeImageText: "NEXUS X Optimizer",
             instance: false,
           })
           .catch((err: Error) => {

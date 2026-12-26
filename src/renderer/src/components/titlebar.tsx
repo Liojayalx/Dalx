@@ -1,6 +1,6 @@
 import { Menu, Minus, Square, X } from "lucide-react"
 import { close, minimize, toggleMaximize } from "../lib/electron"
-import sparkleLogo from "../../../../resources/sparklelogo.png"
+import logo from "../../../../resources/nexus-x.png"
 
 interface TitleBarProps {
   onToggleSidebar: () => void
@@ -24,8 +24,8 @@ function TitleBar({
         >
           <Menu size={16} />
         </button>
-        <img src={sparkleLogo} alt="Sparkle" className="h-5 w-5" />
-        <span className="text-sparkle-text text-sm font-medium">Sparkle</span>
+        <img src={logo} alt="NEXUS X" className="h-5 w-5" />
+        <span className="text-sparkle-text text-sm font-medium">NEXUS X</span>
         <div className="bg-sparkle-card border border-sparkle-border-secondary p-1 rounded-xl w-16 text-center text-sm text-sparkle-text">
           Beta
         </div>

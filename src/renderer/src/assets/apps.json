@@ -40,7 +40,7 @@
       "name": "Spotify (may not work)",
       "id": "Spotify.Spotify",
       "chocolatey": "spotify",
-      "warning": "This app may install properly as sparkle runs as admin. However Uninstalling will continue to work as normal.",
+      "warning": "This app may install properly as NEXUS X runs as admin. However Uninstalling will continue to work as normal.",
       "category": "multimedia",
       "info": "Listen to music and podcasts.",
       "link": "https://www.spotify.com/?ref=sparkle",

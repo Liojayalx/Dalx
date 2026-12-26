@@ -92,7 +92,7 @@ function Apps() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = "sparkle-apps.json"
+    a.download = "nexus-x-apps.json"
     a.click()
     URL.revokeObjectURL(url)
   }

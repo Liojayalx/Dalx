@@ -4,7 +4,7 @@ import { invoke } from "../lib/electron"
 import Button from "./ui/button"
 import TitleBar from "./titlebar"
 
-const GITHUB_ISSUES = "https://github.com/Parcoil/Sparkle/issues"
+const GITHUB_ISSUES = "https://github.com/Liojayalx/Dalx/issues"
 const DISCORD_INVITE = "https://discord.com/invite/En5YJYWj3Z"
 
 type Props = {
@@ -51,7 +51,7 @@ class ErrorBoundary extends Component<Props, State> {
           <div className="max-w-xl w-full rounded-2xl border border-sparkle-border bg-sparkle-card p-8">
             <h1 className="text-2xl font-semibold text-red-500 mb-2">Something went wrong</h1>
             <p className="text-sparkle-text-secondary mb-4">
-              Sparkle encountered an unexpected error. Please help us fix it by reporting this
+              NEXUS X encountered an unexpected error. Please help us fix it by reporting this
               issue.
             </p>
             <pre className="mb-6 p-4 rounded-lg bg-sparkle-accent text-xs text-sparkle-text overflow-x-auto overflow-y-auto max-h-40 border border-sparkle-border select-all">

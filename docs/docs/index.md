@@ -3,27 +3,27 @@ hide:
   - navigation
 ---
 
-<img src="https://raw.githubusercontent.com/Parcoil/logos/refs/heads/main/logos/sparklelogo.png" width="120" height="120">
+<img src="https://raw.githubusercontent.com/Liojayalx/Dalx/chocolatey/resources/nexus-x.png" width="120" height="120">
 
-# :material-hand-wave: Welcome to the Sparkle documentation
+# :material-hand-wave: Welcome to the NEXUS X documentation
 
 The ultimate Windows optimizer — fast, private, and lightweight.
 
-[:material-download: Get Sparkle](https://getsparkle.net){ .md-button .md-button--primary }
-[:material-github: GitHub](https://github.com/Parcoil/Sparkle){ .md-button }
+[:material-download: Get NEXUS X](https://github.com/Liojayalx/Dalx/releases/latest){ .md-button .md-button--primary }
+[:material-github: GitHub](https://github.com/Liojayalx/Dalx){ .md-button }
 
 ---
 
 !!! info "New Here?"
 
-    Looking to install Sparkle?
-    Go to [**getsparkle.net**](https://getsparkle.net){target=\_blank}
+    Looking to install NEXUS X?
+    Go to [**the releases page**](https://github.com/Liojayalx/Dalx/releases/latest){target=\_blank}
 
 ---
 
-## :octicons-sparkles-fill-24: What is Sparkle?
+## :octicons-sparkles-fill-24: What is NEXUS X?
 
-Sparkle is a **free and open-source Windows optimization tool**.  
+NEXUS X is a **free and open-source Windows optimization tool**.  
 It helps you:
 
 - Debloat unwanted apps
@@ -63,14 +63,14 @@ It helps you:
 
 === "Website (Recommended)"
 
-    1. Visit [getsparkle.net](https://getsparkle.net)
+    1. Visit [getsparkle.net](https://github.com/Liojayalx/Dalx/releases/latest)
     2. Choose **Portable** or **Installer**
-    3. Run Sparkle
+    3. Run NEXUS X
     4. Apply Tweaks
 
 === "GitHub Releases"
 
-    1. Download from [GitHub Releases](https://github.com/Parcoil/Sparkle/releases)
+    1. Download from [GitHub Releases](https://github.com/Liojayalx/Dalx/releases)
     2. Extract and run `sparkle-{version}-setup.exe`
     3. Apply Tweaks
 
@@ -90,10 +90,10 @@ It helps you:
 - [:material-code-braces: **Creating Tweaks**](creating-tweaks)  
    Build your own custom tweak scripts.
 
-- [:material-web: **Official Website**](https://getsparkle.net)  
-   Download The latest version of Sparkle.
+- [:material-web: **Official Website**](https://github.com/Liojayalx/Dalx/releases/latest)  
+   Download The latest version of NEXUS X.
 
-- [:material-github: **GitHub Repository**](https://github.com/Parcoil/Sparkle)  
+- [:material-github: **GitHub Repository**](https://github.com/Liojayalx/Dalx)  
    Explore the source code.
 
 </div>
@@ -103,4 +103,4 @@ It helps you:
 !!! question "Need Help?"
 
     Join our [Discord Server](https://discord.gg/En5YJYWj3Z)
-    or open an issue on [GitHub](https://github.com/Parcoil/Sparkle/issues).
+    or open an issue on [GitHub](https://github.com/Liojayalx/Dalx/issues).

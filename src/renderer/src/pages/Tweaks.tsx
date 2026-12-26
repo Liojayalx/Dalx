@@ -435,7 +435,7 @@ function Tweaks() {
                               {tweak.addedversion &&
                                 isNewInCurrentVersion(tweak.addedversion, CURRENT_VERSION) && (
                                   <Tooltip
-                                    content={`New in Sparkle ${tweak.addedversion}`}
+                                    content={`New in NEXUS X ${tweak.addedversion}`}
                                     delay={0.3}
                                     side="right"
                                   >
@@ -450,7 +450,7 @@ function Tweaks() {
                                   CURRENT_VERSION,
                                 ) && (
                                   <Tooltip
-                                    content={`Updated in Sparkle ${tweak.updatedversion}`}
+                                    content={`Updated in NEXUS X ${tweak.updatedversion}`}
                                     delay={0.3}
                                     side="right"
                                   >

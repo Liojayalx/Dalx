@@ -1,10 +1,10 @@
 {
-  "name": "sparkle",
+  "name": "nexus-x",
   "version": "2.27.0",
-  "description": "Sparkle",
+  "description": "NEXUS X",
   "main": "./out/main/index.js",
-  "author": "The Parcoil Network",
-  "homepage": "https://getsparkle.net",
+  "author": "Liojayalx, based on Sparkle by The Parcoil Network",
+  "homepage": "https://github.com/Liojayalx/Dalx",
   "scripts": {
     "format": "prettier --write .",
     "start": "electron-vite preview",
@@ -94,8 +94,8 @@
         ]
       }
     ],
-    "appId": "com.parcoil.sparkle",
-    "productName": "sparkle",
+    "appId": "com.liojayalx.nexusx",
+    "productName": "NEXUS X",
     "directories": {
       "buildResources": "build"
     },
@@ -123,9 +123,9 @@
       "scripts/**"
     ],
     "win": {
-      "executableName": "sparkle",
+      "executableName": "nexus-x",
       "requestedExecutionLevel": "requireAdministrator",
-      "icon": "resources/sparkle2.ico",
+      "icon": "resources/nexus-x.ico",
       "target": [
         "nsis",
         "zip"

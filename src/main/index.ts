@@ -26,12 +26,12 @@ console.log = log.log
 console.error = log.error
 console.warn = log.warn
 
-export const logo = "[Sparkle]:"
+export const logo = "[NEXUS X]:"
 log.initialize()
 
 if (!app.requestSingleInstanceLock()) app.exit()
 
-// sparkle.exe always asks for admin rights, and some PCs then refuse to start it as a sandboxed helper
+// nexus-x.exe always asks for admin rights, and some PCs then refuse to start it as a sandboxed helper
 // process, which closes the app. RunAsInvoker starts the helpers with the rights the app already has.
 process.env.__COMPAT_LAYER = "RunAsInvoker"
 
@@ -123,7 +123,7 @@ function createWindow(): void {
     frame: false,
     show: false,
     autoHideMenuBar: true,
-    icon: path.join(__dirname, "../../resources/sparkle2.ico"),
+    icon: path.join(__dirname, "../../resources/nexus-x.ico"),
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
       devTools: app.isPackaged ? false : true,
@@ -174,7 +174,7 @@ app.whenReady().then(() => {
     setupDNSHandlers()
   }, 0)
 
-  electronApp.setAppUserModelId("com.parcoil.sparkle")
+  electronApp.setAppUserModelId("com.liojayalx.nexusx")
 
   app.on("browser-window-created", (_, window: BrowserWindow) => {
     optimizer.watchWindowShortcuts(window)

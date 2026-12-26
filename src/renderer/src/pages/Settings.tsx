@@ -91,7 +91,7 @@ function Settings() {
     await invoke({ channel: "clear-sparkle-cache" })
     localStorage.removeItem("sparkle:systemInfo")
     localStorage.removeItem("sparkle:tweakInfo")
-    toast.success("Sparkle cache cleared successfully!")
+    toast.success("NEXUS X cache cleared successfully!")
   }
 
   const handleToggleTray = async () => {
@@ -196,7 +196,7 @@ function Settings() {
                       Discord Rich Presence
                     </h3>
                     <p className="text-sm text-sparkle-text-secondary">
-                      Show your Sparkle activity on Discord
+                      Show your NEXUS X activity on Discord
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -335,10 +335,10 @@ function Settings() {
                 <div className="flex items-center justify-between mt-2">
                   <div className="flex-1">
                     <h3 className="text-base font-medium text-sparkle-text mb-1">
-                      Clear Sparkle Cache
+                      Clear NEXUS X Cache
                     </h3>
                     <p className="text-sm text-sparkle-text-secondary">
-                      Remove temporary files/logs Sparkle may leave behind.
+                      Remove temporary files/logs NEXUS X may leave behind.
                     </p>
                   </div>
                   <Button variant="secondary" onClick={clearCache}>
@@ -363,7 +363,7 @@ function Settings() {
                   <div className="flex-1">
                     <h3 className="text-base font-medium text-sparkle-text mb-1">Show tray icon</h3>
                     <p className="text-sm text-sparkle-text-secondary">
-                      Enable or disable Sparkle running in the system tray.
+                      Enable or disable NEXUS X running in the system tray.
                       <span className="inline-flex items-center gap-1 ml-2 text-yellow-500">
                         <span className="w-1.5 h-1.5 bg-yellow-500 rounded-full"></span>
                         Requires restart
@@ -412,14 +412,23 @@ function Settings() {
               <SettingCard>
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-base font-medium text-sparkle-text mb-1">Sparkle</h3>
+                    <h3 className="text-base font-medium text-sparkle-text mb-1">NEXUS X</h3>
                     <p className="text-sm text-sparkle-text-secondary">
                       Version {jsonData.version}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm text-sparkle-text-secondary">
-                      © {new Date().getFullYear()} Parcoil Network
+                      Based on{" "}
+                      <a
+                        href="https://github.com/Parcoil/Sparkle"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sparkle-primary underline"
+                      >
+                        Sparkle
+                      </a>{" "}
+                      by the Parcoil Network. Free software under the GPL-3.0 license.
                     </p>
                   </div>
                 </div>

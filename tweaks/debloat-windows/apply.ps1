@@ -1,4 +1,4 @@
-# Sparkle Debloat Script
+# NEXUS X Debloat Script, based on the Sparkle Debloat Script
 # This script provides options for different debloat methods
 # Made by Parcoil
 # Credits to Raphire for his debloat script: https://github.com/Raphire
@@ -118,7 +118,7 @@ function Show-ScriptSelectionDialog {
     [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Sparkle Debloat v$version" 
+        Title="NEXUS X Debloat v$version" 
         Height="300" Width="650" 
         WindowStartupLocation="CenterScreen"
         Topmost="True"
@@ -193,7 +193,7 @@ function Show-ScriptSelectionDialog {
                 Margin="0,0,0,20">
             <StackPanel>
                 <RadioButton x:Name="RadioSparkle" 
-                            Content="Sparkle Debloat (Choose which apps to keep) - Recommended" 
+                            Content="NEXUS X Debloat (Choose which apps to keep) - Recommended" 
                             Margin="0,0,0,16" 
                             IsChecked="True"/>
                 <RadioButton x:Name="RadioRaphire" 
@@ -258,7 +258,7 @@ function Show-AppSelectionDialog {
     [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Sparkle Debloat v$version" 
+    Title="NEXUS X Debloat v$version" 
     Height="750" Width="650" 
     WindowStartupLocation="CenterScreen"
     ResizeMode="NoResize"
@@ -433,7 +433,7 @@ function Show-AppSelectionDialog {
 function Remove-SelectedApps {
     param([string[]]$AppsToKeep)
 
-    Write-Host "Starting Sparkle debloat..." -ForegroundColor Green
+    Write-Host "Starting NEXUS X debloat..." -ForegroundColor Green
 
     $appsToRemove = $allAppsToRemove | Where-Object { $_ -notin $AppsToKeep }
 
@@ -472,11 +472,11 @@ function Remove-SelectedApps {
         }
     }
 
-    Write-Host "Sparkle debloat completed!" -ForegroundColor Green
+    Write-Host "NEXUS X debloat completed!" -ForegroundColor Green
 }
 
 try {
-    Write-Host "Starting Sparkle Debloat script..." -ForegroundColor Green
+    Write-Host "Starting NEXUS X Debloat script..." -ForegroundColor Green
     Write-Host "Script Choice: '$ScriptChoice'" -ForegroundColor Yellow
     Write-Host "Apps to Keep Count: $($AppsToKeep.Count)" -ForegroundColor Yellow
     
@@ -488,7 +488,7 @@ try {
     }
     elseif ($ScriptChoice -eq "custom") {
         if ($AppsToKeep.Count -gt 0) {
-            Write-Host "Running Sparkle debloat with $($AppsToKeep.Count) apps to keep..." -ForegroundColor Green
+            Write-Host "Running NEXUS X debloat with $($AppsToKeep.Count) apps to keep..." -ForegroundColor Green
             Remove-SelectedApps -AppsToKeep $AppsToKeep
         }
         else {
@@ -527,12 +527,12 @@ try {
     }
     Write-Host "Debloat Script From https://getsparkle.net" -ForegroundColor Cyan
 
-    if (-not (Get-Process -Name "Sparkle" -ErrorAction SilentlyContinue)) {
+    if (-not (Get-Process -Name "nexus-x" -ErrorAction SilentlyContinue)) {
         [xml]$xaml = @"
 <Window 
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Sparkle Debloat" 
+    Title="NEXUS X Debloat" 
     Height="200" 
     Width="480"
     WindowStartupLocation="CenterScreen"

@@ -18,6 +18,18 @@ console.warn = log.warn
 
 const userDataPath = app.getPath("userData")
 const tweaksStatePath = path.join(userDataPath, "tweakStates.json")
+// the app used to be called Sparkle: bring over which tweaks were on, so they can still be undone
+try {
+  fsSync.mkdirSync(userDataPath, { recursive: true })
+  fsSync.copyFileSync(
+    path.join(app.getPath("appData"), "sparkle", "tweakStates.json"),
+    tweaksStatePath,
+    fsSync.constants.COPYFILE_EXCL,
+  )
+} catch (error: any) {
+  // nothing to bring over, or already done
+  if (!["ENOENT", "EEXIST"].includes(error.code)) console.error("Error moving tweak states:", error)
+}
 const isDev = !app.isPackaged
 const tweaksDir = isDev
   ? path.join(process.cwd(), "tweaks")

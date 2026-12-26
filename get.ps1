@@ -5,7 +5,7 @@ Clear-Host
 $repo = "Liojayalx/Dalx"
 $apiUrl = "https://api.github.com/repos/$repo/releases/latest"
 $headers = @{
-    "User-Agent" = "Sparkle-Fetcher"
+    "User-Agent" = "NexusX-Fetcher"
     "Accept"     = "application/vnd.github.v3+json"
 }
 
@@ -25,23 +25,12 @@ catch {
 $tag = $release.tag_name
 $versionLabel = $tag -replace "^v", ""  # Remove leading "v" if present
 
-# ASCII art header
-$asciiHeader = @"
-
-███████╗██████╗  █████╗ ██████╗ ██╗  ██╗██╗     ███████╗
-██╔════╝██╔══██╗██╔══██╗██╔══██╗██║ ██╔╝██║     ██╔════╝
-███████╗██████╔╝███████║██████╔╝█████╔╝ ██║     █████╗  
-╚════██║██╔═══╝ ██╔══██║██╔══██╗██╔═██╗ ██║     ██╔══╝  
-███████║██║     ██║  ██║██║  ██║██║  ██╗███████╗███████╗
-╚══════╝╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚══════╝                       
-"@
-
-Write-Host $asciiHeader -ForegroundColor Cyan
+Write-Host "NEXUS X" -ForegroundColor Cyan
 Write-Host "Version: v$versionLabel" -ForegroundColor Yellow
 Write-Host ""
 
 # Find installer asset
-$asset = $release.assets | Where-Object { $_.name -match "^sparkle-.*-setup\.exe$" }
+$asset = $release.assets | Where-Object { $_.name -match "^nexus-x-.*-setup\.exe$" }
 
 if (-not $asset) {
     Write-Host "[X] No installer (.exe) found in latest release." -ForegroundColor Red
@@ -72,7 +61,7 @@ try {
     $process.WaitForExit()
     Remove-Item -Path $downloadPath -Force
     Write-Host "[🗑️] Deleted installer after installer exited." -ForegroundColor DarkYellow
-    Write-Host "[>] Thanks For using Sparkle" -ForegroundColor Magenta
+    Write-Host "[>] Thanks for using NEXUS X" -ForegroundColor Magenta
 }
 catch {
     Write-Host "[X] Failed to launch installer or delete file." -ForegroundColor Red

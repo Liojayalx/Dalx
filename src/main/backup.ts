@@ -54,7 +54,7 @@ async function createRestorePoint(name: string): Promise<BackupResult> {
   return { success: true, label }
 }
 
-ipcMain.handle("create-sparkle-restore-point", () => createRestorePoint("SparkleBackup"))
+ipcMain.handle("create-sparkle-restore-point", () => createRestorePoint("NexusXBackup"))
 
 ipcMain.handle("create-restore-point", (_event: IpcMainInvokeEvent, name?: string) =>
   createRestorePoint(name || "ManualRestore"),
@@ -97,12 +97,12 @@ ipcMain.handle("delete-old-sparkle-backups", async (): Promise<BackupResult> => 
   return new Promise((resolve, reject) => {
     const sparkleRoot = `C:\\Sparkle`
     if (!fs.existsSync(sparkleRoot)) {
-      return resolve({ success: true, message: "Sparkle folder does not exist" })
+      return resolve({ success: true, message: "NEXUS X folder does not exist" })
     }
 
     fs.rm(sparkleRoot, { recursive: true, force: true }, (err) => {
       if (err) return reject(err)
-      resolve({ success: true, message: "Sparkle folder deleted" })
+      resolve({ success: true, message: "NEXUS X folder deleted" })
     })
   })
 })

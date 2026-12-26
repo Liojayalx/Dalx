@@ -1,9 +1,9 @@
 <div align="center">
-  <a href="https://github.com/Parcoil/Sparkle">
-    <img src="./resources/sparklelogo.png" alt="Sparkle Logo" width="80" height="80">
+  <a href="https://github.com/Liojayalx/Dalx">
+    <img src="./resources/nexus-x.png" alt="NEXUS X Logo" width="80" height="80">
   </a>
 
-  <h3>Sparkle</h3>
+  <h3>NEXUS X</h3>
   <p>A Windows app to debloat and optimize your PC</p>
 
   <p>
@@ -24,12 +24,12 @@ irm https://raw.githubusercontent.com/Liojayalx/Dalx/HEAD/get.ps1 | iex
   <br/>
   <br/>
 
-  <img src="./images/appshowcase.png" alt="Sparkle App Screenshot" width="90%">
+  <img src="./images/appshowcase.png" alt="NEXUS X App Screenshot" width="90%">
 
 </div>
   
   > [!WARNING]
-  > Sparkle is currently in beta. While we've tested it extensively, you may encounter some bugs. Please back up your system before applying tweaks and report any issues you find.
+  > NEXUS X is currently in beta. While we've tested it extensively, you may encounter some bugs. Please back up your system before applying tweaks and report any issues you find.
 
 <div align="center">
   <h3>🚀 Features</h3>
@@ -46,7 +46,7 @@ irm https://raw.githubusercontent.com/Liojayalx/Dalx/HEAD/get.ps1 | iex
 <div>
   <h2>📃 Docs</h2>
   <p>You can find the docs <a href="https://docs.getsparkle.net">here</a></p>
-  the docs cover all the tweaks how they work what they do and all of sparkles pages
+  the docs cover all the tweaks how they work what they do and all of NEXUS X's pages
 </div>
 
 <div>
@@ -56,7 +56,7 @@ irm https://raw.githubusercontent.com/Liojayalx/Dalx/HEAD/get.ps1 | iex
       <a href="https://github.com/ChrisTitusTech/winutil">CTT's WinUtil (Some of the tweaks & part of the inspo for making this v2 of this project)</a>
     </li>
     <li>
-      <a href="https://github.com/Raphire/Win11Debloat">Raphire Win11Debloat ( Debloat script offered in Sparkle debloat script)</a>
+      <a href="https://github.com/Raphire/Win11Debloat">Raphire Win11Debloat ( Debloat script offered in NEXUS X debloat script)</a>
     </li>
   </ul>
 
@@ -78,9 +78,9 @@ Refer to the <a href="https://docs.getsparkle.net">docs</a> for more info on how
     <li>🧪 Improve code quality</li>
   </ul>
 
-<h4>🛠️ Building Sparkle</h4>
+<h4>🛠️ Building NEXUS X</h4>
 
-<p>To build sparkle you will need the following</p>
+<p>To build NEXUS X you will need the following</p>
 <ul>
   <li><b>Node.js</b> v22 or higher</li>
   <li><b>Yarn</b></li>
@@ -103,7 +103,7 @@ this message is inspired by [this](https://github.com/nukeop/nuclear/blob/master
 </div>
 
 > [!IMPORTANT]
-> The version of sparkle in the repo is most likely newer than the latest release. expect bugs and unreleased features
+> The version of NEXUS X in the repo is most likely newer than the latest release. expect bugs and unreleased features
 
 <ol>
   <li>
@@ -118,7 +118,7 @@ cd Dalx</code></pre>
   <li>
     <b>Start the app in development mode:</b>
     <pre><code>yarn dev</code></pre>
-    <i>This will launch Sparkle with hot reload for both the Electron main and renderer processes.</i>
+    <i>This will launch NEXUS X with hot reload for both the Electron main and renderer processes.</i>
   </li>
   <br/>
   <li>
@@ -128,7 +128,7 @@ cd Dalx</code></pre>
   </li>
 </ol>
  <br/>
-  <p align="center">Made with ❤️ by Parcoil</p>
+  <p align="center">Based on <a href="https://github.com/Parcoil/Sparkle">Sparkle</a>, made with ❤️ by Parcoil</p>
 
 ## Star History
 

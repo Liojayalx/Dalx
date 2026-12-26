@@ -277,7 +277,7 @@ export default function RestorePointManager() {
                 Your files will not be affected, but recently installed applications and settings
                 may be lost.
                 <br /> <br />
-                This will revert all changes sparkle has made to your system since this restore
+                This will revert all changes NEXUS X has made to your system since this restore
                 point was created.
               </p>
               <div className="flex justify-end gap-3">

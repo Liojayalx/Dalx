@@ -1,5 +1,5 @@
 import os from "os"
-import { ipcMain } from "electron"
+import { app, ipcMain } from "electron"
 import si from "systeminformation"
 import { exec } from "child_process"
 import fs from "fs"
@@ -172,9 +172,8 @@ function getUserName(): string {
 
 function clearSparkleCache(): ClearCacheResult {
   try {
-    const appDataPath = process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming")
-    const scriptsPath = path.join(appDataPath, "sparkle", "scripts")
-    const logsPath = path.join(appDataPath, "sparkle", "logs")
+    const scriptsPath = path.join(app.getPath("userData"), "scripts")
+    const logsPath = path.join(app.getPath("userData"), "logs")
 
     let scriptsCleared = false
     let logsCleared = false
@@ -194,9 +193,9 @@ function clearSparkleCache(): ClearCacheResult {
       }
 
       scriptsCleared = true
-      console.log("Sparkle scripts directory files cleared successfully.")
+      console.log("NEXUS X scripts directory files cleared successfully.")
     } else {
-      console.warn("Sparkle scripts directory does not exist.")
+      console.warn("NEXUS X scripts directory does not exist.")
       errors.push("Scripts directory does not exist.")
     }
 
@@ -213,9 +212,9 @@ function clearSparkleCache(): ClearCacheResult {
         }
       }
       logsCleared = true
-      console.log("Sparkle logs directory files cleared successfully.")
+      console.log("NEXUS X logs directory files cleared successfully.")
     } else {
-      console.warn("Sparkle logs directory does not exist.")
+      console.warn("NEXUS X logs directory does not exist.")
       errors.push("Logs directory does not exist.")
     }
 
@@ -228,22 +227,18 @@ function clearSparkleCache(): ClearCacheResult {
       }
     }
   } catch (error: any) {
-    console.error("Failed to clear Sparkle scripts or logs directory:", error)
+    console.error("Failed to clear NEXUS X scripts or logs directory:", error)
     return { success: false, error: error.message }
   }
 }
 
 function openLogFolder(): { success: boolean; error?: string } {
-  const logPath = path.join(
-    process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"),
-    "sparkle",
-    "logs",
-  )
+  const logPath = path.join(app.getPath("userData"), "logs")
   if (fs.existsSync(logPath)) {
     shell.openPath(logPath)
     return { success: true }
   } else {
-    console.warn("Sparkle logs directory does not exist.")
+    console.warn("NEXUS X logs directory does not exist.")
     return { success: false, error: "Logs directory does not exist." }
   }
 }
@@ -265,12 +260,12 @@ function Show-InstallerGUI {
     Add-Type -AssemblyName System.Drawing
 
     $form = New-Object System.Windows.Forms.Form
-    $form.Text = "Sparkle: Winget Installer"
+    $form.Text = "NEXUS X: Winget Installer"
     $form.Size = New-Object System.Drawing.Size(600,400)
     $form.StartPosition = "CenterScreen"
 
     $label = New-Object System.Windows.Forms.Label
-    $label.Text = "Welcome! Sparkle needs Winget to install apps."
+    $label.Text = "Welcome! NEXUS X needs Winget to install apps."
     $label.AutoSize = $true
     $label.Location = New-Object System.Drawing.Point(20,20)
     $form.Controls.Add($label)
@@ -329,7 +324,7 @@ function Show-InstallerGUI {
             $wingetInstalled = Check-Winget
 
             if ($TestMode -or -not $wingetInstalled) {
-                $result.Messages += "Winget not found. Installing for Sparkle..."
+                $result.Messages += "Winget not found. Installing for NEXUS X..."
                 
                 try {
                     $result.Messages += "Attempting to register App Installer..."
@@ -418,7 +413,7 @@ function Show-InstallerGUI {
                     }
                 }
             } else {
-                $result.Messages += "Winget is already installed. Sparkle is ready to install apps!"
+                $result.Messages += "Winget is already installed. NEXUS X is ready to install apps!"
                 $result.Success = $true
             }
         } catch {
@@ -478,7 +473,7 @@ function Show-InstallerGUI {
 if ($TestMode -or -not (Check-Winget)) {
     Show-InstallerGUI
 } else {
-    Write-Output "Winget is already installed. Sparkle can install apps!"
+    Write-Output "Winget is already installed. NEXUS X can install apps!"
 }
 `
 

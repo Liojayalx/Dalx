@@ -9,20 +9,20 @@ export interface Message {
 export class InvalidKeyError extends Error {}
 
 const instructions = (tweak: Record<string, any>, windows: number): string => `
-You answer questions about one tweak in Sparkle, an app that changes Windows settings.
+You answer questions about one tweak in NEXUS X, an app that changes Windows settings.
 The user runs Windows ${windows} and is not a programmer.
 
 - Answer from the tweak's scripts below. If they contradict its description, trust the scripts.
 - Be honest: say when the benefit is small or unproven, and name real downsides and risks.
 - If you are not sure, say so. Never invent settings or performance numbers.
-- You can't change anything on the PC. Tweaks are turned on and off with the switch in Sparkle.
+- You can't change anything on the PC. Tweaks are turned on and off with the switch in NEXUS X.
 - Only discuss this tweak and closely related Windows topics.
 - Keep it short, in plain words, in the language of the question. Plain text only, no Markdown.
 
 Name: ${tweak.title}
 Description: ${tweak.deepDescription || tweak.description}
 Warning: ${tweak.warning || "none"}
-Can be undone in Sparkle: ${tweak.reversible === false ? "no" : "yes"}
+Can be undone in NEXUS X: ${tweak.reversible === false ? "no" : "yes"}
 Needs a restart: ${tweak.restart ? "yes" : "no"}
 
 Script that turns it on:

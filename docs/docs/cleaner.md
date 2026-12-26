@@ -4,9 +4,9 @@ hide:
   - navigation
 ---
 
-# Sparkle Cleaner
+# NEXUS X Cleaner
 
-The Sparkle Cleaner helps free up disk space and remove unnecessary system files.
+The NEXUS X Cleaner helps free up disk space and remove unnecessary system files.
 
 ## 1. Clean Temporary Files
 

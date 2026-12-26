@@ -161,7 +161,7 @@ function RunningApps() {
                     {p.system ? (
                       <span
                         className="block text-right text-xs text-sparkle-text-secondary"
-                        title="Needed by Windows or Sparkle, so it can't be ended here"
+                        title="Needed by Windows or NEXUS X, so it can't be ended here"
                       >
                         Protected
                       </span>
